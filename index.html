@@ -29,7 +29,8 @@ header p{color:#b9bcc0;margin:8px 0 0;max-width:70ch}
 .dh .n{font-family:Kalam,"Marker Felt",cursive;font-size:36px;font-weight:700;margin-right:4px;align-self:flex-start;line-height:1.1}
 .f{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px}
 .rows{display:grid;gap:10px}.day .r2{grid-template-columns:repeat(2,minmax(0,1fr))}.day .r3{grid-template-columns:repeat(3,minmax(0,1fr))}
-@media(max-width:520px){.day .r3{grid-template-columns:minmax(0,1fr)!important}}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left}input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+@media(max-width:520px){.day .f{align-items:end}.day .f .tl>span,.day .f label{line-height:1.2}.day .r2,.day .r3{gap:8px}.tbtn{padding:0 8px;gap:4px}.tbtn svg{width:16px;height:16px}}
 .tl{display:flex;flex-direction:column;gap:3px;font-size:15px;color:var(--mute)}
 .tbtn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;background:var(--bg);font-weight:400;padding:0 12px;height:44px;text-align:left;font-variant-numeric:tabular-nums}
 .tbtn svg{color:var(--mute);flex:none}
