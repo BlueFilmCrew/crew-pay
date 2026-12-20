@@ -29,11 +29,15 @@ header p{color:#b9bcc0;margin:8px 0 0;max-width:70ch}
 .dh .n{font-family:Kalam,"Marker Felt",cursive;font-size:36px;font-weight:700;margin-right:4px;align-self:flex-start;line-height:1.1}
 .f{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px}
 .rows{display:grid;gap:10px}.day .r2{grid-template-columns:repeat(2,minmax(0,1fr))}.day .r3{grid-template-columns:repeat(3,minmax(0,1fr))}
-input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left}input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+
+#dbd.inl{padding:18px 0 16px}#dbd.inl .wrap{padding:0;max-width:none}
+.dbox{position:relative;display:flex;align-items:center;height:44px;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:0 12px;cursor:pointer}.dbox:focus-within{outline:3px solid var(--acc);outline-offset:1px}.dbox input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;padding:0;border:0;min-width:0;cursor:pointer;-webkit-appearance:none;appearance:none}.dshow{flex:1;display:flex;align-items:center;justify-content:space-between;color:var(--ink);font-size:18px;pointer-events:none}.dshow svg{width:16px;height:16px;color:var(--mute)}
 @media(max-width:520px){.day .f{align-items:end}.day .f .tl>span,.day .f label{line-height:1.2}.day .r2,.day .r3{gap:8px}.tbtn{padding:0 8px;gap:4px}.tbtn svg{width:16px;height:16px}}
 .tl{display:flex;flex-direction:column;gap:3px;font-size:15px;color:var(--mute)}
 .tbtn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;background:var(--bg);font-weight:400;padding:0 12px;height:44px;text-align:left;font-variant-numeric:tabular-nums}
 .tbtn svg{color:var(--mute);flex:none}
+.cal{position:absolute;z-index:50;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px rgb(0 0 0/.18);padding:8px;width:280px}.cal .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;font-weight:700}.cal .hd button{min-height:36px;min-width:36px;padding:0;border:0;background:none;font-size:20px}.cal .g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}.cal .g span{font-size:13px;color:var(--mute)}.cal .g button{min-height:34px;padding:0;border:0;background:none;border-radius:6px;font-variant-numeric:tabular-nums}.cal .g button:hover{background:var(--soft)}.cal .g button.td{outline:1px solid var(--line)}.cal .g button.on{background:var(--acc);color:#fff}
+@media (pointer:fine){.dbox input{pointer-events:none}}
 .tp{position:absolute;z-index:50;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px rgb(0 0 0/.18);padding:6px;width:168px}
 .seg.pill{margin:0;border-radius:999px;border-width:1px;border-color:var(--line);background:var(--bg)}.seg.pill span{padding:10px 16px;min-height:44px;font-size:17px;font-weight:600}.seg.pill input:checked+span{background:var(--ink);color:var(--bg)}
 .tp .cols{display:flex;gap:4px}
@@ -176,11 +180,12 @@ a{color:var(--acc)}
 </aside>
 </div></main>
 
-<section class="band" style="padding-top:0"><div class="wrap">
+<section class="band" id="dbd" style="padding-top:0" hidden><div class="wrap">
   <h2>Day by Day</h2>
   <div class="scroll"><table id="tbl"></table></div>
 </div></section>
 
+<div id="cal" class="cal" hidden></div>
 <div id="tp" class="tp" hidden><div class="cols"><div class="col" id="tp_h"></div><div class="col" id="tp_m"></div><div class="col" id="tp_a"></div></div><div class="ft"><button type="button" id="tp_clr">Clear</button><button type="button" id="tp_ok" class="pri" style="margin-left:auto">Done</button></div></div>
 <script>
 {
@@ -331,6 +336,8 @@ function deductions(I,P,E,t){
 /* ---------- UI ---------- */
 const money=n=>(n<0?'−':'')+'$'+Math.abs(n).toLocaleString('en-CA',{minimumFractionDigits:2,maximumFractionDigits:2});
 const dmy=s=>{const[y,m,d]=String(s).split('-');return d?`${d}/${m}/${y}`:s};
+const dlong=s=>{if(!s)return '<span style="color:var(--mute)">Pick a date</span>'+CAL;const d=new Date(s+'T12:00');return d.toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric',year:'numeric'})+CAL};
+const CAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
 const fx=n=>(+n).toString().replace(/\.0+$/,'');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const KIND={reg:'Regular day',d6:'6th consecutive',d7:'7th consecutive'};
@@ -339,7 +346,7 @@ const CLK='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><c
 const tsel=(i,f,v,opt)=>`<button type="button" class="tbtn" id="d${i}_${f}" data-tf="${f}" data-opt="${opt}"><span>${tfmt(v)||'--:--'}</span>${CLK}</button>`;
 const dayCard=(d,i)=>`<div class="day" data-i="${i}">
  <div class="dh"><span class="n">Day ${i+1}</span>
-  <label>Date<input type="date" id="d${i}_date" data-f="date" value="${esc(d.date)}"></label>
+  <label>Date<span class="dbox"><input type="date" id="d${i}_date" data-f="date" value="${esc(d.date)}"><span class="dshow" id="dshow${i}">${dlong(d.date)}</span></span></label>
 </div>
  <div class="rows">
  <div class="f r2">
@@ -362,7 +369,7 @@ const dayCard=(d,i)=>`<div class="day" data-i="${i}">
  </div>
  </div>
  <div class="foot"><button class="x" data-rm="${i}" aria-label="Remove day ${i+1}">Remove</button><div class="res" id="res${i}"></div></div></div>`;
-function drawDays(){if(typeof tpClose==='function'&&tp)tpClose();$('days').innerHTML=S.days.map(dayCard).join('')||'<p class="mute">No days yet. Add your first day.</p>';$('samplenote').hidden=!S.sample;update()}
+function drawDays(){if(typeof tpClose==='function'&&tp)tpClose();if(typeof calClose==='function'&&cal)calClose();$('days').innerHTML=S.days.map(dayCard).join('')||'<p class="mute">No days yet. Add your first day.</p>';$('samplenote').hidden=!S.sample;update()}
 function setInputs(){document.querySelectorAll('[data-k]').forEach(e=>{const[a,b]=e.dataset.k.split('.');e.value=S[a][b]})}
 let last={};
 function update(){
@@ -410,6 +417,7 @@ function update(){
   const diff=wsum-ysum,per={52:'week',26:'two weeks',12:'month'}[P]||'pay';
   const yI=money(I*P),bpaN=d.fed<0.005&&d.ont<0.005?` No income tax owing: ${yI} is within the basic personal amount and tax credits.`:d.fed<0.005?` No federal income tax owing: ${yI} is within the federal basic personal amount and tax credits.`:d.ont<0.005?` No provincial income tax owing: ${yI} is within the Ontario basic personal amount and tax credits.`:'';
   $('ye').innerHTML=!I?'':byPay?`Deductions calculated from estimated <b>${money(I*P)}</b> yearly income (${money(I)} × ${P} pay periods).${bpaN}`:`<b>Based on ${money(O)} of other income this year.</b> Payroll will likely hold back ${money(wsum)} on the cheque itself (this ${per} × ${P}), so the cheque may be about ${money(I-wsum)}. The ${money(Math.abs(diff))} difference ${diff>=0?'comes back as a refund':'is owed'} when you file.`;
+  $('dbd').hidden=rows.length<2;
   $('tbl').innerHTML='<thead><tr><th>Date</th><th>Day</th><th>Hours</th><th>Base</th><th>Overtime</th><th>Penalties</th><th>Total</th></tr></thead><tbody>'+rows.map(x=>`<tr><td>${dmy(x.date)}</td><td>${KIND[x.kind]}${x.hol?' · holiday':''}</td><td>${fx(x.hrs)}</td><td>${money(x.basePay)}</td><td>${money(x.otPay)}</td><td>${money(x.mpPay+x.taPay)}</td><td><b>${money(x.total)}</b></td></tr>`).join('')+'</tbody>';
   if(inv){
     const hon=true,hst=gross*0.13,tot=gross+hst;
@@ -457,7 +465,7 @@ function start(data){
   setInputs();drawDays();
   window.claude?.hot?.snapshot?.(()=>S);
 }
-$('days').addEventListener('input',e=>{const c=e.target.closest('.day');if(!c||!e.target.dataset.f)return;S.days[+c.dataset.i][e.target.dataset.f]=e.target.value;S.sample=0;$('samplenote').hidden=true;update()});
+$('days').addEventListener('input',e=>{const c=e.target.closest('.day');if(c&&e.target.dataset.f==='date'){const sh=$('dshow'+c.dataset.i);if(sh)sh.innerHTML=dlong(e.target.value)}if(!c||!e.target.dataset.f)return;S.days[+c.dataset.i][e.target.dataset.f]=e.target.value;S.sample=0;$('samplenote').hidden=true;update()});
 $('days').addEventListener('change',e=>{if(e.target.dataset.f){const c=e.target.closest('.day'),i=+c.dataset.i;S.days[i][e.target.dataset.f]=e.target.value;
   if(e.target.dataset.f==='m2'){const v=e.target.value;$('m2c'+i).hidden=v!=='taken';$('m2l'+i).hidden=v!=='taken';$('m2row'+i).style.gridTemplateColumns=`repeat(${v==='taken'?3:1},minmax(0,1fr))`}
   update()}});
@@ -485,7 +493,20 @@ document.addEventListener('pointerdown',e=>{if(tp&&!e.target.closest('#tp')&&!e.
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tp)tpClose()});
 for(const id of['e_inc','e_sole'])$(id).addEventListener('change',e=>{S.ent=e.target.value;update()});
 for(const id of['clk24','clk12'])$(id).addEventListener('change',e=>{S.clock=e.target.value;drawDays()});
-$('days').addEventListener('click',e=>{const t=e.target.closest('.tbtn');if(!t)return;if(tp&&tp.btn===t){tpClose();return}tpOpen(t)});
+let cal=null;
+function calClose(){$('cal').hidden=true;cal=null}
+function calOpen(box){const c=box.closest('.day'),i=+c.dataset.i,v=S.days[i].date||todayISO(),[y,m]=v.split('-').map(Number);cal={i,box,y,m:m-1};const el=$('cal');el.hidden=false;calDraw();
+  const r=box.getBoundingClientRect(),w=el.offsetWidth;el.style.top=(r.bottom+scrollY+4)+'px';el.style.left=Math.max(8,Math.min(r.left+scrollX,scrollX+document.documentElement.clientWidth-w-8))+'px'}
+function calDraw(){const {y,m,i}=cal,sel=S.days[i].date,td=todayISO(),first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate(),p=x=>String(x).padStart(2,'0');
+  let h=`<div class="hd"><button type="button" data-c="-1" aria-label="Previous month">‹</button><span>${new Date(y,m,1).toLocaleDateString('en-CA',{month:'long',year:'numeric'})}</span><button type="button" data-c="1" aria-label="Next month">›</button></div><div class="g">`+['S','M','T','W','T','F','S'].map(d=>`<span>${d}</span>`).join('')+'<i></i>'.repeat(first);
+  for(let d=1;d<=n;d++){const iso=`${y}-${p(m+1)}-${p(d)}`;h+=`<button type="button" data-d="${iso}" class="${iso===sel?'on':''} ${iso===td?'td':''}">${d}</button>`}
+  $('cal').innerHTML=h+'</div>'}
+$('cal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!cal)return;
+  if(b.dataset.c){cal.m+=+b.dataset.c;if(cal.m<0){cal.m=11;cal.y--}if(cal.m>11){cal.m=0;cal.y++}calDraw();return}
+  const i=cal.i;S.days[i].date=b.dataset.d;const inp=$('d'+i+'_date');if(inp)inp.value=b.dataset.d;const sh=$('dshow'+i);if(sh)sh.innerHTML=dlong(b.dataset.d);calClose();update()});
+document.addEventListener('pointerdown',e=>{if(cal&&!e.target.closest('#cal')&&!e.target.closest('.dbox'))calClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cal)calClose()});
+$('days').addEventListener('click',e=>{const db=e.target.closest('.dbox');if(db&&matchMedia('(pointer:fine)').matches){e.preventDefault();if(cal&&cal.box===db)calClose();else calOpen(db);return}const t=e.target.closest('.tbtn');if(!t)return;if(tp&&tp.btn===t){tpClose();return}tpOpen(t)});
 $('days').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){S.days.splice(+b.dataset.rm,1);drawDays()}});
 document.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;const[a,b]=k.split('.');S[a][b]=e.target.value;update()});
 document.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;const[a,b]=k.split('.');S[a][b]=e.target.value;update()});
@@ -493,6 +514,9 @@ $('add').onclick=add;
 for(const id of['m_ts','m_inv'])$(id).addEventListener('change',e=>{S.mode=e.target.value;update()});
 $('clear').onclick=()=>{S.days=[DEF()];S.sample=0;drawDays()};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(copyText());$('copied').textContent='Copied'}catch(e){$('copied').textContent='Copy was blocked here'}};
+/* phones: Day by Day sits between the days and the summary */
+{const mq=matchMedia('(max-width:980px)'),dbd=$('dbd'),home=dbd.parentNode,next=dbd.nextSibling,spot=$('add').closest('.row');
+ const place=()=>{if(mq.matches){spot.after(dbd);dbd.classList.add('inl')}else{home.insertBefore(dbd,next);dbd.classList.remove('inl')}};place();mq.addEventListener('change',place)}
 const h=window.claude?.hot;h?.ready?h.ready(start):start(h?.data??null);
 }
 </script>
