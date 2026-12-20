@@ -129,15 +129,15 @@ a{color:var(--acc)}
     <label><input type="radio" name="ent" id="e_sole" value="sole"><span>Sole Proprietor</span></label>
   </div></div>
   <div class="row" style="align-items:end">
-    <label style="flex:1 1 300px;max-width:460px">Your Position<select id="r_pos" data-k="rules.pos"></select></label>
+    <label style="flex:1 1 170px;max-width:460px">Your Position<select id="r_pos" data-k="rules.pos"></select></label>
+    <span id="custom" style="display:flex;gap:10px;flex:1 1 200px;max-width:280px">
+      <label style="flex:1">Your Rate ($)<input id="c_rate" type="number" step="0.01" inputmode="decimal"></label>
+      <label style="flex:1">Per<select id="c_unit"><option value="hour">Hour</option><option value="day">Day</option></select></label>
+    </span>
     <div class="tl" style="flex:none">Time<div class="seg tm" role="radiogroup" aria-label="Time format">
       <label><input type="radio" name="clk" id="clk24" value="24"><span>24 hr</span></label>
       <label><input type="radio" name="clk" id="clk12" value="12"><span>12 hr</span></label>
     </div></div>
-    <span id="custom" style="display:flex;gap:10px;flex:1 1 240px;max-width:320px">
-      <label style="flex:1">Your Rate ($)<input id="c_rate" type="number" step="0.01" inputmode="decimal"></label>
-      <label style="flex:1">Per<select id="c_unit"><option value="hour">Hour</option><option value="day">Day</option></select></label>
-    </span>
   </div>
   <p id="samplenote" hidden></p>
   <div id="days"></div>
@@ -188,14 +188,14 @@ const POS=[
  ['ac','1st Assistant Camera','1st AC','hour',73.29,10],['ac2','2nd Assistant Camera','2nd AC','hour',57.56,10],['op','Camera Operator','Cam op','hour',150,10],['dit','DIT','DIT','hour',73.29,10],['vtr','VTR','VTR','hour',64.57,10],
  ['key','Keys','Key','hour',64.57,10],['2nd','2nds','2nd','hour',57.56,10],['3rd','3rds','3rd','hour',54.04,10],['snd','Sound Recordist','Sound recordist','hour',73.29,10],
  ['boom','Boom Operator','Boom op','hour',57.56,10],['ast','Assistant Stylist','Assistant stylist','hour',57.56,10],['amu','Assistant Make Up','Assistant make-up','hour',57.56,10],
- ['mh','Motorhome Driver (portal to portal)','Motorhome driver','hour',34.22,12],['cs','Craft Service (portal to portal)','Craft service','hour',37.19,12],['acs','Assistant Craft Service (portal to portal)','Assistant craft service','hour',29.81,12],
+ ['mh','Motorhome Driver','Motorhome driver','hour',34.22,12],['cs','Craft Service','Craft service','hour',37.19,12],['acs','Assistant Craft Service','Assistant craft service','hour',29.81,12],
  ['ad','Assistant Director','AD','day',1429],['ad2','2nd Assistant Director','2nd AD','day',477],['pm','Production Manager','PM','day',774],['pc','Production Coordinator','Production coordinator','day',477],
- ['tc','Talent Coordinator','Talent coordinator','day',416],['pa','Production Assistant ($25/hr after 14 hrs)','PA','day',298,0,1],['pd','Production Designer','Production designer','day',1309],
+ ['tc','Talent Coordinator','Talent coordinator','day',416],['pa','Production Assistant','PA','day',298,0,1],['pd','Production Designer','Production designer','day',1309],
  ['ard','Art Director','Art director','day',893],['pb','Prop Buyer','Prop buyer','day',774],['ab','Assistant Buyer','Assistant buyer','day',536],
- ['ld','Lead Dresser ($25/hr after 14 hrs)','Lead dresser','day',416,0,1],['sd','Set Dresser ($25/hr after 14 hrs)','Set dresser','day',386,0,1],['aa','Art Assistant ($25/hr after 14 hrs)','Art assistant','day',298,0,1],
- ['loc','Location Scout / Manager (incl. vehicle)','Locations','day',774],['aloc','Assistant Locations','Assistant locations','day',477],
- ['sty','Stylist (prep & wrap days)','Stylist','day',774],['sty2','Assistant Stylist (prep & wrap days)','Assistant stylist','day',536]];
-const R0={pos:'ac',basis:'hour',day:732.9,fot:'0',fafter:14,fotr:25,fpen:25,fta:8,rate:73.29,guar:10,inc:'0.5',round:'up',ot:'1.5, 1.5, 2, 2, 3',d6b:1.5,d6:'2, 2, 3',d7b:2,d7:'3',hol:2,cap:3,mps:6,grace:10,mp1:2,mp2:3,ta:10,tamode:'prev',tam:3,wt:0.5,vac:4,vacin:'in',auto:'1'};
+ ['ld','Lead Dresser','Lead dresser','day',416,0,1],['sd','Set Dresser','Set dresser','day',386,0,1],['aa','Art Assistant','Art assistant','day',298,0,1],
+ ['loc','Location Scout / Manager','Locations','day',774],['aloc','Assistant Locations','Assistant locations','day',477],
+ ['sty','Stylist','Stylist','day',774],['sty2','Assistant Stylist','Assistant stylist','day',536]];
+const R0={pos:'key',basis:'hour',day:732.9,fot:'0',fafter:14,fotr:25,fpen:25,fta:8,rate:64.57,guar:10,inc:'0.5',round:'up',ot:'1.5, 1.5, 2, 2, 3',d6b:1.5,d6:'2, 2, 3',d7b:2,d7:'3',hol:2,cap:3,mps:6,grace:10,mp1:2,mp2:3,ta:10,tamode:'prev',tam:3,wt:0.5,vac:4,vacin:'in',auto:'1'};
 const T0={cpp:5.95,cppb:4.95,ympe:74600,ex:3500,cmax:4230.45,c2:4,yampe:85000,ei:1.63,mie:68900,fed:'58523@14, 117045@20.5, 181440@26, 258482@29, @33',bpa:16452,bpamin:14829,cea:1501,on:'53891@5.05, 107785@9.15, 150000@11.16, 220000@12.16, @13.16',obpa:12989,s1:5818,s2:7446,ored:300};
 const P0={dm:'pay',per:'52',ytd:0,oth:85000,hst:13,hston:'1'};
 const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
@@ -442,7 +442,7 @@ function add(){const p=S.days[S.days.length-1];
   const today=new Date(),td=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
   S.days.push(p?{...p,date:p.date?iso(dnum(p.date)+1):td,m2:'none',m2s:'',m2len:'60'}:DEF());drawDays()}
 
-$('r_pos').innerHTML='<optgroup label="Hourly">'+POS.filter(p=>p[3]==='hour').map(p=>`<option value="${p[0]}">${p[1]} · $${p[4].toFixed(2)}/hr</option>`).join('')+'</optgroup><optgroup label="Daily Rate">'+POS.filter(p=>p[3]==='day').map(p=>`<option value="${p[0]}">${p[1]} · $${p[4].toLocaleString('en-CA')}/day</option>`).join('')+'</optgroup><option value="custom">Custom</option>';
+$('r_pos').innerHTML='<option value="custom">Custom</option><optgroup label="Hourly">'+POS.filter(p=>p[3]==='hour').map(p=>`<option value="${p[0]}">${p[1]} · $${p[4].toFixed(2)}/hr</option>`).join('')+'</optgroup><optgroup label="Daily Rate">'+POS.filter(p=>p[3]==='day').map(p=>`<option value="${p[0]}">${p[1]} · $${p[4].toLocaleString('en-CA')}/day</option>`).join('')+'</optgroup>';
 $('r_pos').addEventListener('change',e=>{const p=POS.find(x=>x[0]===e.target.value);if(!p)return;Object.assign(S.rules,p[3]==='hour'?{basis:'hour',rate:p[4],guar:p[5]}:{basis:'day',day:p[4],fot:p[6]?'1':'0'})});
 const cust=()=>{const on=S.rules.pos==='custom';$('custom').style.display=on?'flex':'none';if(on&&document.activeElement!==$('c_rate')){$('c_unit').value=S.rules.basis;$('c_rate').value=S.rules.basis==='day'?S.rules.day:S.rules.rate}};
 $('c_rate').addEventListener('input',e=>{if(S.rules.basis==='day')S.rules.day=e.target.value;else S.rules.rate=e.target.value;update()});
@@ -452,7 +452,7 @@ function start(data){
   S=data&&data.days?data:saved&&saved.days?saved:{days:[DEF()],rules:clone(R0),tax:clone(T0),pay:clone(P0)};
   S.days=[DEF()];S.sample=0;
   S.v=2;
-  {const o=S.rules||{},k={};for(const x of['pos','basis','rate','day','guar','fot'])if(o[x]!=null)k[x]=o[x];S.rules={...R0,...k}}S.tax=clone(T0);S.pay={...P0,...S.pay,oth:85000};S.mode=S.mode||'ts';S.clock=S.clock||'24';S.ent=S.ent||'sole';
+  S.rules={...R0};S.tax=clone(T0);S.pay={...P0,...S.pay,oth:85000};S.mode='inv';S.clock=S.clock||'24';S.ent='sole';
   setInputs();drawDays();
   window.claude?.hot?.snapshot?.(()=>S);
 }
