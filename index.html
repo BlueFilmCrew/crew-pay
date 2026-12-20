@@ -59,6 +59,8 @@ button.x{margin-left:auto;color:var(--mute);font-weight:500}
 .seg span{display:block;padding:10px 18px;min-height:44px}
 .seg em{font-style:normal;font-weight:400;font-size:13px;color:var(--mute);margin-left:6px}
 .seg input:checked+span{background:var(--ink);color:var(--bg)}.seg input:checked+span em{color:inherit;opacity:.75}
+.seg.sm{margin:-6px 0 16px;border-width:1.5px;border-radius:7px}.seg.sm label{font-size:13px}.seg.sm span{padding:6px 12px;min-height:30px}
+.cur{position:relative;display:block}.cur::before{content:"$";position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--ink);pointer-events:none;font-size:16px}.cur input{padding-left:23px;width:100%}
 .seg input:focus-visible+span{outline:3px solid var(--acc);outline-offset:-3px}
 .dmrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;align-items:end;margin:8px 0 12px}
 @media(max-width:420px){.dmrow{grid-template-columns:minmax(0,1fr)}}
@@ -112,55 +114,59 @@ a{color:var(--acc)}
     <label><input type="radio" name="mode" id="m_inv" value="inv"><span>Invoice</span></label>
     <label><input type="radio" name="mode" id="m_ts" value="ts"><span>Timesheet</span></label>
   </div>
+  <div id="entWrap" hidden><div class="seg sm" role="radiogroup" aria-label="Business type">
+    <label><input type="radio" name="ent" id="e_inc" value="inc"><span>Incorporated</span></label>
+    <label><input type="radio" name="ent" id="e_sole" value="sole"><span>Sole Proprietor</span></label>
+  </div></div>
   <div class="row" style="align-items:end">
-    <label style="flex:1 1 300px;max-width:460px">Your position<select id="r_pos" data-k="rules.pos"></select></label>
+    <label style="flex:1 1 300px;max-width:460px">Your Position<select id="r_pos" data-k="rules.pos"></select></label>
     <div class="tl" style="flex:none">Time<div class="seg pill" role="radiogroup" aria-label="Time format">
       <label><input type="radio" name="clk" id="clk24" value="24"><span>24 hr</span></label>
       <label><input type="radio" name="clk" id="clk12" value="12"><span>12 hr</span></label>
     </div></div>
     <span id="custom" style="display:flex;gap:10px;flex:1 1 240px;max-width:320px">
-      <label style="flex:1">Your rate ($)<input id="c_rate" type="number" step="0.01" inputmode="decimal"></label>
+      <label style="flex:1">Your Rate ($)<input id="c_rate" type="number" step="0.01" inputmode="decimal"></label>
       <label style="flex:1">Per<select id="c_unit"><option value="hour">Hour</option><option value="day">Day</option></select></label>
     </span>
   </div>
   <p id="samplenote" hidden></p>
   <div id="days"></div>
-  <div class="row"><button class="pri" id="add">Add day</button><button id="clear">Clear days</button></div>
+  <div class="row"><button class="pri" id="add">Add Day</button><button id="clear">Clear Days</button></div>
 
 </section>
 
 <aside class="sum">
   <div class="hero">
     <div class="big" id="net">$0.00</div>
-    <small id="herolbl">Estimated take-home</small>
+    <small id="herolbl">Estimated Take-Home</small>
     <small id="netsub"></small>
   </div>
   <div class="panel">
-    <h3>Gross pay</h3>
+    <h3>Gross Pay</h3>
     <div class="bars" id="gross"></div>
-    <div class="tot"><span id="gwlbl">Gross wages</span><span id="gw"></span></div>
+    <div class="tot"><span id="gwlbl">Gross Wages</span><span id="gw"></span></div>
     <div id="tsOnly">
     <h3 style="margin-top:18px">Deductions</h3>
     <div id="deds"></div>
-    <div class="tot"><span>Net pay</span><span id="net2"></span></div>
+    <div class="tot"><span>Net Pay</span><span id="net2"></span></div>
     <div class="ye" id="ye"></div>
     </div>
     <div id="invOnly" hidden>
     <div class="ded" style="margin-top:6px"><span id="hstlbl">HST</span><span id="hst"></span></div>
-    <div class="tot"><span>Invoice total</span><span id="itot"></span></div>
+    <div class="tot"><span>Invoice Total</span><span id="itot"></span></div>
     <details id="sabox" style="margin:16px 0 0">
       <summary>Estimated Tax</summary>
-      <div class="f"><label>Your other income this year ($)<input id="p_oth2" data-k="pay.oth" type="number" step="1000"></label></div>
+      <div class="f" id="othWrap"><label>Estimated Yearly Income<span class="cur"><input id="p_oth2" data-k="pay.oth" type="number" step="1000"></span></label></div>
       <div id="sa" style="padding-bottom:14px"></div>
     </details>
     </div>
-    <div class="row" style="margin:14px 0 0"><button id="copy">Copy breakdown</button><span class="mute" id="copied" style="align-self:center"></span></div>
+    <div class="row" style="margin:14px 0 0"><button id="copy">Copy Breakdown</button><span class="mute" id="copied" style="align-self:center"></span></div>
   </div>
 </aside>
 </div></main>
 
 <section class="band" style="padding-top:0"><div class="wrap">
-  <h2>Day by day</h2>
+  <h2>Day by Day</h2>
   <div class="scroll"><table id="tbl"></table></div>
 </div></section>
 
@@ -181,7 +187,7 @@ const POS=[
  ['sty','Stylist (prep & wrap days)','Stylist','day',774],['sty2','Assistant Stylist (prep & wrap days)','Assistant stylist','day',536]];
 const R0={pos:'ac',basis:'hour',day:732.9,fot:'0',fafter:14,fotr:25,fpen:25,fta:8,rate:73.29,guar:10,inc:'0.5',round:'up',ot:'1.5, 1.5, 2, 2, 3',d6b:1.5,d6:'2, 2, 3',d7b:2,d7:'3',hol:2,cap:3,mps:6,grace:10,mp1:2,mp2:3,ta:10,tamode:'prev',tam:3,wt:0.5,vac:4,vacin:'in',auto:'1'};
 const T0={cpp:5.95,cppb:4.95,ympe:74600,ex:3500,cmax:4230.45,c2:4,yampe:85000,ei:1.63,mie:68900,fed:'58523@14, 117045@20.5, 181440@26, 258482@29, @33',bpa:16452,bpamin:14829,cea:1501,on:'53891@5.05, 107785@9.15, 150000@11.16, 220000@12.16, @13.16',obpa:12989,s1:5818,s2:7446,ored:300};
-const P0={dm:'pay',per:'52',ytd:0,oth:60000,hst:13,hston:'1'};
+const P0={dm:'pay',per:'52',ytd:0,oth:85000,hst:13,hston:'1'};
 const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const DEF=()=>({date:todayISO(),type:'auto',hol:'auto',tin:'',call:'08:00',lunch:'13:00',llen:'60',m2:'none',m2s:'',m2len:'60',cwrap:'',wrap:'19:00',tout:''});
 let S;
@@ -285,7 +291,7 @@ function seCost(O,N,t){
   const sC=2*cr*Math.max(0,Math.min(O+N,t.ympe)-Math.max(O,t.ex)),sC2=2*c2*Math.max(0,Math.min(O+N,t.yampe)-Math.max(O,t.ympe));
   const TI=Math.max(0,O+N-(eC*(1-base)+eC2+sC/2+sC/2*(1-base)+sC2));
   const cpp=eC*base+sC/2*base,x=incTax(TI,cpp+eEI+Math.min(O,t.cea),cpp+eEI,t);
-  return {tax:x.fed+x.ont,cpp:sC+sC2};
+  return {tax:x.fed+x.ont,fed:x.fed,ont:x.ont,cpp:sC+sC2};
 }
 // CRA-style deductions for one pay I, P pays/year, E earned earlier this year with this employer
 function deductions(I,P,E,t){
@@ -330,16 +336,16 @@ const dayCard=(d,i)=>`<div class="day" data-i="${i}">
   <div class="tl"><span>Call</span>${tsel(i,"call",d.call,0)}</div>
  </div>
  <div class="f r2">
-  <div class="tl"><span>Lunch called</span>${tsel(i,"lunch",d.lunch,1)}</div>
-  <label>Lunch length<select id="d${i}_llen" data-f="llen">${[['60','1 hr'],['30','30 min'],['0','No lunch']].map(([v,l])=>`<option value="${v}"${d.llen===v?' selected':''}>${l}</option>`).join('')}</select></label>
+  <div class="tl"><span>Lunch Called</span>${tsel(i,"lunch",d.lunch,1)}</div>
+  <label>Lunch Length<select id="d${i}_llen" data-f="llen">${[['60','1 hr'],['30','30 min'],['0','No lunch']].map(([v,l])=>`<option value="${v}"${d.llen===v?' selected':''}>${l}</option>`).join('')}</select></label>
  </div>
  <div class="f r3" id="m2row${i}" style="grid-template-columns:repeat(${d.m2==='taken'?3:1},minmax(0,1fr))">
-  <label>Second meal<select id="d${i}_m2" data-f="m2">${[['none','None'],['taken','Taken'],['wt','Work-through']].map(([v,l])=>`<option value="${v}"${d.m2===v?' selected':''}>${l}</option>`).join('')}</select></label>
-  <div class="tl" id="m2c${i}"${d.m2!=="taken"?" hidden":""}><span>2nd meal called</span>${tsel(i,"m2s",d.m2s,1)}</div>
-  <label id="m2l${i}"${d.m2!=="taken"?" hidden":""}>2nd meal length<select id="d${i}_m2len" data-f="m2len">${[['60','1 hr'],['30','30 min']].map(([v,l])=>`<option value="${v}"${d.m2len===v?' selected':''}>${l}</option>`).join('')}</select></label>
+  <label>Second Meal<select id="d${i}_m2" data-f="m2">${[['none','None'],['taken','Taken'],['wt','Work-through']].map(([v,l])=>`<option value="${v}"${d.m2===v?' selected':''}>${l}</option>`).join('')}</select></label>
+  <div class="tl" id="m2c${i}"${d.m2!=="taken"?" hidden":""}><span>2nd Meal Called</span>${tsel(i,"m2s",d.m2s,1)}</div>
+  <label id="m2l${i}"${d.m2!=="taken"?" hidden":""}>2nd Meal Length<select id="d${i}_m2len" data-f="m2len">${[['60','1 hr'],['30','30 min']].map(([v,l])=>`<option value="${v}"${d.m2len===v?' selected':''}>${l}</option>`).join('')}</select></label>
  </div>
  <div class="f r3">
-  <div class="tl"><span>Camera wrap</span>${tsel(i,"cwrap",d.cwrap,1)}</div>
+  <div class="tl"><span>Camera Wrap</span>${tsel(i,"cwrap",d.cwrap,1)}</div>
   <div class="tl"><span>Wrap</span>${tsel(i,"wrap",d.wrap,0)}</div>
   <div class="tl"><span>Travel</span>${tsel(i,"tout",d.tout,1)}</div>
  </div>
@@ -366,26 +372,26 @@ function update(){
     rows.push(x);
   });
   const rate=num(r.rate);
-  const items=[[flat?'Day rate':'Base days (first '+fx(r.guar)+' hrs)',base,'',0]];
-  if(ot.flat)items.push([`Overtime after ${fx(r.fafter)} hrs`,ot.flat*num(r.fotr),`${fx(ot.flat)} hrs × ${money(num(r.fotr))}`,0]);
+  const items=[[flat?'Day Rate':'Base Days (First '+fx(r.guar)+' hrs)',base,'',0]];
+  if(ot.flat)items.push([`Overtime After ${fx(r.fafter)} hrs`,ot.flat*num(r.fotr),`${fx(ot.flat)} hrs × ${money(num(r.fotr))}`,0]);
   Object.keys(ot).filter(k=>k!=='flat').sort((a,b)=>a-b).forEach(k=>items.push([`Overtime at ${fx(+k)}×`,k*ot[k]*rate,`${fx(ot[k])} hrs × ${money(k*rate)}`,0]));
   if(mp)items.push(['MP',mp,'extra on top of hours',1]);
-  if(ta)items.push(['Turnaround penalties',ta,'extra on top of hours',1]);
+  if(ta)items.push(['Turnaround Penalties',ta,'extra on top of hours',1]);
   if(!flat){items.length=0;Object.keys(bk).sort((a,b)=>a-b).forEach(k=>{const b=bk[k],u=k*rate,h=b.base+b.ot+b.mp+b.ta+b.tr,parts=[];
     if(b.base)parts.push(`${fx(b.base)} hrs base`);if(b.ot)parts.push(`${fx(b.ot)} hrs OT`);if(b.tr)parts.push(`${fx(b.tr)} hrs travel`);if(b.mp)parts.push(`<span class="pt">${fx(b.mp)} hr MP</span>`);if(b.ta)parts.push(`<span class="pt">${fx(b.ta)} hr turnaround</span>`);
     items.push([`At ${fx(+k)}×`,h*u,parts.join(' + ')+` × ${money(u)}`,0,(b.mp+b.ta)*u])})}
   $('gross').innerHTML=items.map(([l,v,s,p,pv])=>{pv=p?v:(pv||0);return `<div class="bar"><span>${l}${s?` <em>${s}</em>`:''}</span><b>${money(v)}</b><i><span style="width:${gross?(v-pv)/gross*100:0}%"></span><span class="r" style="width:${gross?pv/gross*100:0}%"></span></i></div>`}).join('');
-  const inv=S.mode==='inv',O=num(S.pay.oth);$('m_ts').checked=!inv;$('m_inv').checked=inv;$('tsOnly').hidden=inv;$('invOnly').hidden=!inv;
+  const inv=S.mode==='inv',O=num(S.pay.oth);$('m_ts').checked=!inv;$('m_inv').checked=inv;$('tsOnly').hidden=inv;$('entWrap').hidden=!inv;$('e_inc').checked=S.ent==='inc';$('e_sole').checked=S.ent!=='inc';$('invOnly').hidden=!inv;
   const ps=POS.find(p=>p[0]===r.pos)||POS[0];
 
-  $('gwlbl').textContent=inv?'Earnings':'Gross wages';
+  $('gwlbl').textContent=inv?'Earnings':'Gross Wages';
   const I=gross,P=26,E=0;
   const w=deductions(I,P,E,t),wsum=w.C+w.C2+w.EI+w.fed+w.ont;
   const ya=deductions(O+I,1,0,t),yb=deductions(O,1,0,t),y={};for(const k of['C','C2','EI','fed','ont'])y[k]=Math.max(0,ya[k]-yb[k]);
   const ysum=y.C+y.C2+y.EI+y.fed+y.ont,byPay=true,d=byPay?w:y;
   const dsum=d.C+d.C2+d.EI+d.fed+d.ont,net=I-dsum;
   $('gw').textContent=money(gross);
-  const dl=[['CPP',d.C],['CPP2 (second tier)',d.C2],['EI',d.EI],['Federal income tax',d.fed],['Ontario income tax',d.ont]].filter(([l,v])=>v>0.004||l!=='CPP2 (second tier)');
+  const dl=[['CPP',d.C],['CPP2 (Second Tier)',d.C2],['EI',d.EI],['Federal Income Tax',d.fed],['Provincial Income Tax',d.ont]].filter(([l,v])=>v>0.004||l!=='CPP2 (Second Tier)');
   $('deds').innerHTML=dl.map(([l,v])=>`<div class="ded"><span>${l}</span><span>${money(-v)}</span></div>`).join('');
   $('net').textContent=money(net);$('net2').textContent=money(net);
   $('netsub').textContent='';
@@ -396,31 +402,36 @@ function update(){
   if(inv){
     const hon=true,hst=gross*0.13,tot=gross+hst;
     $('hstlbl').textContent='HST (13%)';$('hst').textContent=money(hst);$('itot').textContent=money(tot);
-    $('herolbl').textContent='Invoice total';$('net').textContent=money(tot);
+    $('herolbl').textContent='Invoice Total';$('net').textContent=money(tot);
     $('netsub').textContent='';
-    const a=seCost(O,gross,t),b=seCost(O,0,t),it=a.tax-b.tax,sa=it+a.cpp;
-    $('sa').innerHTML=gross?`<div class="ded"><span>CPP (both halves, self-employed)</span><span>${money(a.cpp)}</span></div><div class="ded"><span>Income tax, federal and Ontario</span><span>${money(it)}</span></div><div class="tot"><span>Set aside</span><span>${money(sa)}</span></div><p class="mute">About ${Math.round(sa/gross*100)}% of your earnings, assuming ${money(O)} of other income and no business expenses. ${hon?`The ${money(hst)} HST isn't yours: it goes to CRA when you file HST.`:''} No EI is due on self-employed income.</p>`:'';
+    const inc=S.ent==='inc';$('othWrap').hidden=inc;let sa;
+    if(inc){const CR=0.112;sa=gross*CR;
+      $('sa').innerHTML=gross?`<div class="ded"><span>Federal Corporate Tax (9%)</span><span>${money(gross*0.09)}</span></div><div class="ded"><span>Provincial Corporate Tax (2.2%)</span><span>${money(gross*0.022)}</span></div><div class="tot"><span>Set Aside</span><span>${money(sa)}</span></div><p class="mute">Effective tax rate: 11.2%. Personal tax comes later, on what you pay yourself.</p>`:'';
+    }else{
+    const Y=Math.max(O,gross),yr=seCost(0,Y,t),sh=gross/Y,a={cpp:yr.cpp*sh},fT=yr.fed*sh,oT=yr.ont*sh,it=fT+oT,sa0=it+a.cpp;
+    const noCPP=a.cpp<0.005;$('sa').innerHTML=gross?`${noCPP?'':`<div class="ded"><span>CPP</span><span>${money(a.cpp)}</span></div>`}<div class="ded"><span>Federal Income Tax</span><span>${money(fT)}</span></div><div class="ded"><span>Provincial Income Tax</span><span>${money(oT)}</span></div><div class="tot"><span>Set Aside</span><span>${money(sa0)}</span></div><p class="mute">Effective tax rate: ${(sa0/gross*100).toFixed(1)}%. No EI on self-employed income.${noCPP?` CPP maxed out (yearly income over $${Math.round(t.yampe).toLocaleString("en-CA")}).`:''}</p>`:'';
+    sa=sa0}
     last={rows,items,gross,inv,hst,tot,sa};save();
     return;
   }
-  $('herolbl').textContent='Estimated take-home';
+  $('herolbl').textContent='Estimated Take-Home';
   last={rows,items,gross,I,dl,net,O};
   save();
 }
 function copyText(){const L=[];if(last.inv){const r=S.rules,rate=num(r.rate),hl=h=>`${fx(+h.toFixed(2))} hr${h===1?'':'s'}`;let all=0;
     last.rows.forEach(x=>{L.push(dmy(x.date));
       if(x.bk){let ph=0;Object.keys(x.bk).sort((a,b)=>a-b).forEach(k=>{const b=x.bk[k],h=b.base+b.ot+b.mp+b.ta+b.tr;if(!h)return;ph+=k*h;L.push(`${hl(h)} @ ${fx(+k)}x`)});all+=ph;if(last.rows.length===1)L.push(`Total Pay Hrs - ${fx(+ph.toFixed(2))}`)}
-      else{L.push(`Day rate: ${money(x.basePay)}`);if(x.otPay)L.push(`Overtime: ${money(x.otPay)}`);if(x.mpPay)L.push(`MP: ${money(x.mpPay)}`);if(x.taPay)L.push(`Turnaround: ${money(x.taPay)}`)}
+      else{L.push(`Day Rate: ${money(x.basePay)}`);if(x.otPay)L.push(`Overtime: ${money(x.otPay)}`);if(x.mpPay)L.push(`MP: ${money(x.mpPay)}`);if(x.taPay)L.push(`Turnaround: ${money(x.taPay)}`)}
       L.push('')});
     if(last.rows.length>1&&all)L.push(`Total Pay Hrs - ${fx(+all.toFixed(2))}`,'');
     if(r.basis!=='day')L.push(`Rate: ${money(rate)}/hr`);
-    L.push(`Earnings: ${money(last.gross)}`,`HST: ${money(last.hst)}`,`Invoice total: ${money(last.tot)}`);return L.join('\n')}last.rows.forEach(x=>L.push(`${dmy(x.date)}  ${fx(x.hrs)} hrs  ${KIND[x.kind]}${x.hol?' (holiday)':''}${x.mp?'  MP '+fx(x.mp):''}${x.ta?'  TA '+fx(x.ta):''}  ${money(x.total)}`));L.push('');last.items.forEach(([l,v])=>L.push(`${l}: ${money(v)}`));L.push(`Gross wages: ${money(last.gross)}`);last.dl.forEach(([l,v])=>L.push(`${l}: ${money(-v)}`));L.push(`Net pay: ${money(last.net)}`);return L.join('\n')}
+    L.push(`Earnings: ${money(last.gross)}`,`HST: ${money(last.hst)}`,`Invoice Total: ${money(last.tot)}`);return L.join('\n')}last.rows.forEach(x=>L.push(`${dmy(x.date)}  ${fx(x.hrs)} hrs  ${KIND[x.kind]}${x.hol?' (holiday)':''}${x.mp?'  MP '+fx(x.mp):''}${x.ta?'  TA '+fx(x.ta):''}  ${money(x.total)}`));L.push('');last.items.forEach(([l,v])=>L.push(`${l}: ${money(v)}`));L.push(`Gross Wages: ${money(last.gross)}`);last.dl.forEach(([l,v])=>L.push(`${l}: ${money(-v)}`));L.push(`Net Pay: ${money(last.net)}`);return L.join('\n')}
 function save(){try{localStorage.setItem('ac-ts-v1',JSON.stringify(S))}catch(e){}}
 function add(){const p=S.days[S.days.length-1];
   const today=new Date(),td=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
   S.days.push(p?{...p,date:p.date?iso(dnum(p.date)+1):td,m2:'none',m2s:'',m2len:'60'}:DEF());drawDays()}
 
-$('r_pos').innerHTML='<optgroup label="Hourly">'+POS.filter(p=>p[3]==='hour').map(p=>`<option value="${p[0]}">${p[1]} · $${p[4].toFixed(2)}/hr</option>`).join('')+'</optgroup><optgroup label="Daily rate">'+POS.filter(p=>p[3]==='day').map(p=>`<option value="${p[0]}">${p[1]} · $${p[4].toLocaleString('en-CA')}/day</option>`).join('')+'</optgroup><option value="custom">Custom</option>';
+$('r_pos').innerHTML='<optgroup label="Hourly">'+POS.filter(p=>p[3]==='hour').map(p=>`<option value="${p[0]}">${p[1]} · $${p[4].toFixed(2)}/hr</option>`).join('')+'</optgroup><optgroup label="Daily Rate">'+POS.filter(p=>p[3]==='day').map(p=>`<option value="${p[0]}">${p[1]} · $${p[4].toLocaleString('en-CA')}/day</option>`).join('')+'</optgroup><option value="custom">Custom</option>';
 $('r_pos').addEventListener('change',e=>{const p=POS.find(x=>x[0]===e.target.value);if(!p)return;Object.assign(S.rules,p[3]==='hour'?{basis:'hour',rate:p[4],guar:p[5]}:{basis:'day',day:p[4],fot:p[6]?'1':'0'})});
 const cust=()=>{const on=S.rules.pos==='custom';$('custom').style.display=on?'flex':'none';if(on&&document.activeElement!==$('c_rate')){$('c_unit').value=S.rules.basis;$('c_rate').value=S.rules.basis==='day'?S.rules.day:S.rules.rate}};
 $('c_rate').addEventListener('input',e=>{if(S.rules.basis==='day')S.rules.day=e.target.value;else S.rules.rate=e.target.value;update()});
@@ -430,7 +441,7 @@ function start(data){
   S=data&&data.days?data:saved&&saved.days?saved:{days:[DEF()],rules:clone(R0),tax:clone(T0),pay:clone(P0)};
   S.days=[DEF()];S.sample=0;
   S.v=2;
-  {const o=S.rules||{},k={};for(const x of['pos','basis','rate','day','guar','fot'])if(o[x]!=null)k[x]=o[x];S.rules={...R0,...k}}S.tax=clone(T0);S.pay={...P0,...S.pay};S.mode=S.mode||'ts';S.clock=S.clock||'24';
+  {const o=S.rules||{},k={};for(const x of['pos','basis','rate','day','guar','fot'])if(o[x]!=null)k[x]=o[x];S.rules={...R0,...k}}S.tax=clone(T0);S.pay={...P0,...S.pay,oth:85000};S.mode=S.mode||'ts';S.clock=S.clock||'24';S.ent=S.ent||'sole';
   setInputs();drawDays();
   window.claude?.hot?.snapshot?.(()=>S);
 }
@@ -460,6 +471,7 @@ $('tp').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!
   const keep=[$('tp_h').scrollTop,$('tp_m').scrollTop];tpDraw();$('tp_h').scrollTop=keep[0];$('tp_m').scrollTop=keep[1];update()});
 document.addEventListener('pointerdown',e=>{if(tp&&!e.target.closest('#tp')&&!e.target.closest('.tbtn'))tpClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tp)tpClose()});
+for(const id of['e_inc','e_sole'])$(id).addEventListener('change',e=>{S.ent=e.target.value;update()});
 for(const id of['clk24','clk12'])$(id).addEventListener('change',e=>{S.clock=e.target.value;drawDays()});
 $('days').addEventListener('click',e=>{const t=e.target.closest('.tbtn');if(!t)return;if(tp&&tp.btn===t){tpClose();return}tpOpen(t)});
 $('days').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){S.days.splice(+b.dataset.rm,1);drawDays()}});
