@@ -105,12 +105,9 @@ th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
 a{color:var(--acc)}
 @media (prefers-reduced-motion:no-preference){.bar i span{transition:width .25s}}
 
-/* Estimated Tax opener styled like the Copy Breakdown button */
-.sum .panel details{background:none;border:0;border-radius:0;padding:0;margin:16px 0 0!important}
-.sum .panel summary{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:7px;background:var(--card);font-weight:600;list-style:none}
-.sum .panel summary::-webkit-details-marker{display:none}.sum .panel summary::after{content:"▾";font-size:.8em}.sum .panel details[open] summary::after{content:"▴"}
-.sum .panel details[open] summary{margin-bottom:12px}
-.sum .panel details .f{padding-bottom:12px}
+.sum .panel .sec{border-top:1.5px dashed color-mix(in srgb,var(--ink) 30%,transparent);margin-top:26px!important;padding-top:22px}
+.pos{color:light-dark(#1a7f37,#4ac26b)!important}.hero .pos{color:#4ac26b!important}.hero .neg{color:#ff6b6b!important}.neg{color:light-dark(#c62828,#ff6b6b)!important}
+#sabox .f{margin:8px 0 8px}
 /* handwritten everywhere */
 *,*::before,*::after,input,select,button,textarea{font-family:Kalam,"Marker Felt",cursive!important}
 </style>
@@ -161,22 +158,22 @@ a{color:var(--acc)}
     <div class="bars" id="gross"></div>
     <div class="tot"><span id="gwlbl">Gross Wages</span><span id="gw"></span></div>
     <div id="tsOnly">
-    <h3 style="margin-top:18px">Deductions</h3>
+    <h3 class="sec">Deductions</h3>
     <div id="deds"></div>
     <div class="tot"><span>Net Pay</span><span id="net2"></span></div>
     <div class="ye" id="ye"></div>
     <p class="mute" style="font-size:14px;margin:8px 0 0">Deductions are estimates. Actual amounts may differ.</p>
     </div>
     <div id="invOnly" hidden>
-    <div class="ded" style="margin-top:6px"><span id="hstlbl">HST</span><span id="hst"></span></div>
+    <div class="ded" style="margin-top:6px"><span id="hstlbl">HST</span><span id="hst" class="nt"></span></div>
     <div class="tot"><span>Invoice Total</span><span id="itot"></span></div>
-    <details id="sabox" style="margin:16px 0 0">
-      <summary>Estimated Tax</summary>
+    <div id="sabox">
+      <h3 class="sec">Estimated Tax</h3>
       <div class="f" id="othWrap"><label>Estimated Yearly Income<span class="cur"><input id="p_oth2" data-k="pay.oth" type="number" step="1000"></span></label></div>
-      <div id="sa" style="padding-bottom:14px"></div>
-    </details>
+      <div id="sa"></div>
     </div>
-    <div class="row" style="margin:14px 0 0"><button id="copy">Copy Breakdown</button><span class="mute" id="copied" style="align-self:center"></span></div>
+    </div>
+    <div class="row sec" style="margin:0"><button id="copy">Copy Breakdown</button><span class="mute" id="copied" style="align-self:center"></span></div>
   </div>
 </aside>
 </div></main>
@@ -255,7 +252,7 @@ function calcDays(days,r){
     if(ls!=null){
       const due2=ls+ll+mps;
       let stop=d.m2==='taken'&&m2s!=null?Math.min(m2s,mpEnd):d.m2==='wt'?null:mpEnd;
-      if(stop!=null&&stop-due2>grace){mp2=roundTo((stop-due2)/60,0.5,'up');pen.push([tri+(due2-call-ll)/60,mp2,'mp']);if(d.m2==='none')mp2note='no 2nd meal'}
+      if(stop!=null&&stop-due2>grace){mp2=roundTo((stop-due2)/60,0.5,'up');pen.push([tri+(due2-call-ll)/60,mp2,'mp']);}
     }
     let ta=0,rest=null,taM=0;
     if(prev&&dn-prev.dn<=1){rest=(dn*1440+start)-(prev.dn*1440+prev.wrap);const need=num(r.ta)*60;if(rest>=0&&rest<need){ta=roundTo((need-rest)/60,0.5,'up');taM=Math.min(cap,r.tamode==='fixed'?num(r.tam):prev.endM)}}
@@ -373,6 +370,7 @@ const dayCard=(d,i)=>`<div class="day" data-i="${i}">
 function drawDays(){if(typeof tpClose==='function'&&tp)tpClose();if(typeof calClose==='function'&&cal)calClose();$('days').innerHTML=S.days.map(dayCard).join('')||'<p class="mute">No days yet. Add your first day.</p>';$('samplenote').hidden=!S.sample;update()}
 function setInputs(){document.querySelectorAll('[data-k]').forEach(e=>{const[a,b]=e.dataset.k.split('.');e.value=S[a][b]})}
 let last={};
+function tint(){document.querySelectorAll('#net,.sum .panel .bar b,.sum .panel .tot span:last-child,.sum .panel .ded span:last-child,.res .t').forEach(e=>{if(e.classList.contains('nt'))return;const t=e.textContent,v=parseFloat(t.replace(/[^0-9.]/g,''))||0;e.classList.toggle('neg',v>0.004&&/[−-]/.test(t));e.classList.toggle('pos',v>0.004&&!/[−-]/.test(t))})}
 function update(){
   const r=S.rules,t={};for(const k in S.tax)t[k]=k==='fed'||k==='on'?S.tax[k]:num(S.tax[k]);
   document.querySelectorAll('[data-k]').forEach(e=>{if(e!==document.activeElement){const[a,b]=e.dataset.k.split('.');if(e.value!==String(S[a][b]))e.value=S[a][b]}});
@@ -427,16 +425,16 @@ function update(){
     $('netsub').textContent='';
     const inc=S.ent==='inc';$('othWrap').hidden=inc;let sa;
     if(inc){const CR=0.112;sa=gross*CR;
-      $('sa').innerHTML=gross?`<div class="ded"><span>Federal Corporate Tax (9%)</span><span>${money(gross*0.09)}</span></div><div class="ded"><span>Provincial Corporate Tax (2.2%)</span><span>${money(gross*0.022)}</span></div><div class="tot"><span>Set Aside</span><span>${money(sa)}</span></div><p class="mute">Effective tax rate: 11.2%. Personal tax comes later, on what you pay yourself.</p>`:'';
+      $('sa').innerHTML=gross?`<div class="ded"><span>Federal Corporate Tax (9%)</span><span>${money(-gross*0.09)}</span></div><div class="ded"><span>Provincial Corporate Tax (2.2%)</span><span>${money(-gross*0.022)}</span></div><div class="tot"><span>Set Aside</span><span>${money(-sa)}</span></div><p class="mute">Effective tax rate: 11.2%. Personal tax comes later, on what you pay yourself.</p>`:'';
     }else{
     const Y=Math.max(O,gross),yr=seCost(0,Y,t),sh=gross/Y,a={cpp:yr.cpp*sh},fT=yr.fed*sh,oT=yr.ont*sh,it=fT+oT,sa0=it+a.cpp;
-    const noCPP=a.cpp<0.005;$('sa').innerHTML=gross?`${noCPP?'':`<div class="ded"><span>CPP</span><span>${money(a.cpp)}</span></div>`}<div class="ded"><span>Federal Income Tax</span><span>${money(fT)}</span></div><div class="ded"><span>Provincial Income Tax</span><span>${money(oT)}</span></div><div class="tot"><span>Set Aside</span><span>${money(sa0)}</span></div><p class="mute">Effective tax rate: ${(sa0/gross*100).toFixed(1)}%. No EI on self-employed income.${noCPP?` CPP maxed out (yearly income over $${Math.round(t.yampe).toLocaleString("en-CA")}).`:''}</p>`:'';
+    const noCPP=a.cpp<0.005;$('sa').innerHTML=gross?`${noCPP?'':`<div class="ded"><span>CPP</span><span>${money(-a.cpp)}</span></div>`}<div class="ded"><span>Federal Income Tax</span><span>${money(-fT)}</span></div><div class="ded"><span>Provincial Income Tax</span><span>${money(-oT)}</span></div><div class="tot"><span>Set Aside</span><span>${money(-sa0)}</span></div><p class="mute">Effective tax rate: ${(sa0/gross*100).toFixed(1)}%. No EI on self-employed income.${noCPP?` CPP maxed out (yearly income over $${Math.round(t.yampe).toLocaleString("en-CA")}).`:''}</p>`:'';
     sa=sa0}
-    last={rows,items,gross,inv,hst,tot,sa};save();
+    tint();last={rows,items,gross,inv,hst,tot,sa};save();
     return;
   }
   $('herolbl').textContent='Estimated Take-Home';
-  last={rows,items,gross,I,dl,net,O};
+  tint();last={rows,items,gross,I,dl,net,O};
   save();
 }
 function copyText(){const L=[];if(last.inv){const r=S.rules,rate=num(r.rate),hl=h=>`${fx(+h.toFixed(2))} hr${h===1?'':'s'}`;let all=0;
