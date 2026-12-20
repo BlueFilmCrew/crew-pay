@@ -26,6 +26,8 @@ header p{color:#b9bcc0;margin:8px 0 0;max-width:70ch}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
 .day{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
 .dh{display:flex;flex-direction:column;gap:8px;align-items:stretch;margin-bottom:10px}
+.day .f.dtr{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:10px;margin:0}.dshow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:520px){.day .f.dtr{grid-template-columns:minmax(0,1fr) 104px}}.dtr>label{min-width:0}
 .dh .n{font-family:Kalam,"Marker Felt",cursive;font-size:36px;font-weight:700;margin-right:4px;align-self:flex-start;line-height:1.1}
 .f{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px}
 .rows{display:grid;gap:10px}.day .r2{grid-template-columns:repeat(2,minmax(0,1fr))}.day .r3{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -107,6 +109,9 @@ a{color:var(--acc)}
 
 .sum .panel .sec{border-top:1.5px dashed color-mix(in srgb,var(--ink) 30%,transparent);margin-top:26px!important;padding-top:22px}
 .pos{color:light-dark(#1a7f37,#4ac26b)!important}.hero .pos{color:#4ac26b!important}.hero .neg{color:#ff6b6b!important}.neg{color:light-dark(#c62828,#ff6b6b)!important}
+.hchk{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;cursor:pointer;color:inherit!important;font-size:inherit!important}.hchk input{width:18px;height:18px;min-height:0;margin:0;flex:none;accent-color:var(--acc);align-self:center}.hchk span{line-height:1;display:block;transform:translateY(2px)}
+.exl{display:grid;grid-template-columns:minmax(0,1fr) 100px 90px auto;gap:8px;align-items:center;margin-bottom:8px}.exl .cur input{width:100%}.qty{position:relative;display:block}.qty::after{content:"days";position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none;font-size:16px}.qty input{width:100%;padding-right:48px}.exl button{min-height:44px;padding:0 12px;color:var(--mute)}
+@media(max-width:520px){.exl{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.exl button{padding:0}.exl>input[type=text]{grid-column:1/-1}}
 #sabox .f{margin:8px 0 8px}
 /* handwritten everywhere */
 *,*::before,*::after,input,select,button,textarea{font-family:Kalam,"Marker Felt",cursive!important}
@@ -143,7 +148,8 @@ a{color:var(--acc)}
   </div>
   <p id="samplenote" hidden></p>
   <div id="days"></div>
-  <div class="row"><button class="pri" id="add">Add Day</button><button id="clear">Clear Days</button></div>
+  <div class="row"><button class="pri" id="add">Add Day</button></div>
+  <div id="extras"></div>
 
 </section>
 
@@ -154,9 +160,9 @@ a{color:var(--acc)}
     <small id="netsub"></small>
   </div>
   <div class="panel">
-    <h3>Gross Pay</h3>
+    <h3>Pay</h3>
     <div class="bars" id="gross"></div>
-    <div class="tot"><span id="gwlbl">Gross Wages</span><span id="gw"></span></div>
+    <div class="tot"><span id="gwlbl">Gross Pay</span><span id="gw"></span></div>
     <div id="tsOnly">
     <h3 class="sec">Deductions</h3>
     <div id="deds"></div>
@@ -165,7 +171,7 @@ a{color:var(--acc)}
     <p class="mute" style="font-size:14px;margin:8px 0 0">Deductions are estimates. Actual amounts may differ.</p>
     </div>
     <div id="invOnly" hidden>
-    <div class="ded" style="margin-top:6px"><span id="hstlbl">HST</span><span id="hst" class="nt"></span></div>
+    <div class="ded" id="hstrow" style="margin-top:6px"><label class="hchk"><input type="checkbox" id="h_chk"><span id="hstlbl">HST</span></label><span id="hst" class="nt"></span></div>
     <div class="tot"><span>Invoice Total</span><span id="itot"></span></div>
     <div id="sabox">
       <h3 class="sec">Estimated Tax</h3>
@@ -203,7 +209,8 @@ const R0={pos:'key',basis:'hour',day:732.9,fot:'0',fafter:14,fotr:25,fpen:25,fta
 const T0={cpp:5.95,cppb:4.95,ympe:74600,ex:3500,cmax:4230.45,c2:4,yampe:85000,ei:1.63,mie:68900,fed:'58523@14, 117045@20.5, 181440@26, 258482@29, @33',bpa:16452,bpamin:14829,cea:1501,on:'53891@5.05, 107785@9.15, 150000@11.16, 220000@12.16, @13.16',obpa:12989,s1:5818,s2:7446,ored:300};
 const P0={dm:'pay',per:'52',ytd:0,oth:85000,hst:13,hston:'1'};
 const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
-const DEF=()=>({date:todayISO(),type:'auto',hol:'auto',tin:'',call:'08:00',lunch:'13:00',llen:'60',m2:'none',m2s:'',m2len:'60',cwrap:'',wrap:'19:00',tout:''});
+const DT={scout:'Scout',prep:'Prep',shoot:'Shoot',wrap:'Wrap'};const dtn=x=>DT[(S.days[x.i]||{}).dt]||'Shoot';
+const DEF=()=>({date:todayISO(),dt:'shoot',type:'auto',hol:'auto',tin:'',call:'08:00',lunch:'13:00',llen:'60',m2:'none',m2s:'',m2len:'60',cwrap:'',wrap:'19:00',tout:''});
 let S;
 const clone=o=>JSON.parse(JSON.stringify(o));
 
@@ -344,7 +351,8 @@ const CLK='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><c
 const tsel=(i,f,v,opt)=>`<button type="button" class="tbtn" id="d${i}_${f}" data-tf="${f}" data-opt="${opt}"><span>${tfmt(v)||'--:--'}</span>${CLK}</button>`;
 const dayCard=(d,i)=>`<div class="day" data-i="${i}">
  <div class="dh"><span class="n">Day ${i+1}</span>
-  <label>Date<span class="dbox"><input type="date" id="d${i}_date" data-f="date" value="${esc(d.date)}"><span class="dshow" id="dshow${i}">${dlong(d.date)}</span></span></label>
+  <div class="f dtr"><label>Date<span class="dbox"><input type="date" id="d${i}_date" data-f="date" value="${esc(d.date)}"><span class="dshow" id="dshow${i}">${dlong(d.date)}</span></span></label>
+  <label>Day Type<select id="d${i}_dt" data-f="dt">${Object.entries(DT).map(([v,l])=>`<option value="${v}"${(d.dt||'shoot')===v?' selected':''}>${l}</option>`).join('')}</select></label></div>
 </div>
  <div class="rows">
  <div class="f r2">
@@ -370,7 +378,7 @@ const dayCard=(d,i)=>`<div class="day" data-i="${i}">
 function drawDays(){if(typeof tpClose==='function'&&tp)tpClose();if(typeof calClose==='function'&&cal)calClose();$('days').innerHTML=S.days.map(dayCard).join('')||'<p class="mute">No days yet. Add your first day.</p>';$('samplenote').hidden=!S.sample;update()}
 function setInputs(){document.querySelectorAll('[data-k]').forEach(e=>{const[a,b]=e.dataset.k.split('.');e.value=S[a][b]})}
 let last={};
-function tint(){document.querySelectorAll('#net,.sum .panel .bar b,.sum .panel .tot span:last-child,.sum .panel .ded span:last-child,.res .t').forEach(e=>{if(e.classList.contains('nt'))return;const t=e.textContent,v=parseFloat(t.replace(/[^0-9.]/g,''))||0;e.classList.toggle('neg',v>0.004&&/[−-]/.test(t));e.classList.toggle('pos',v>0.004&&!/[−-]/.test(t))})}
+function tint(){document.querySelectorAll('#net,.sum .panel .bar b,.sum .panel .tot span:last-child,.sum .panel .ded span:last-child,.res .t').forEach(e=>{if(e.classList.contains('nt')||e.closest('.hchk'))return;const t=e.textContent,v=parseFloat(t.replace(/[^0-9.]/g,''))||0;e.classList.toggle('neg',v>0.004&&/[−-]/.test(t));e.classList.toggle('pos',v>0.004&&!/[−-]/.test(t))})}
 function update(){
   const r=S.rules,t={};for(const k in S.tax)t[k]=k==='fed'||k==='on'?S.tax[k]:num(S.tax[k]);
   document.querySelectorAll('[data-k]').forEach(e=>{if(e!==document.activeElement){const[a,b]=e.dataset.k.split('.');if(e.value!==String(S[a][b]))e.value=S[a][b]}});
@@ -397,11 +405,12 @@ function update(){
   if(!flat){items.length=0;Object.keys(bk).sort((a,b)=>a-b).forEach(k=>{const b=bk[k],u=k*rate,h=b.base+b.ot+b.mp+b.ta+b.tr,parts=[];
     if(b.base)parts.push(`${fx(b.base)} hrs base`);if(b.ot)parts.push(`${fx(b.ot)} hrs OT`);if(b.tr)parts.push(`${fx(b.tr)} hrs travel`);if(b.mp)parts.push(`<span class="pt">${fx(b.mp)} hr MP</span>`);if(b.ta)parts.push(`<span class="pt">${fx(b.ta)} hr turnaround</span>`);
     items.push([`At ${fx(+k)}×`,h*u,parts.join(' + ')+` × ${money(u)}`,0,(b.mp+b.ta)*u])})}
+  const EX=(S.extras||[]).map(x=>{const n=exN(x);return[(x.d.trim()||'Extra')+(n>1?` (${n} days)`:''),num(x.a)*n]}).filter(([,v])=>v);const ext=EX.reduce((a,[,v])=>a+v,0);gross+=ext;EX.forEach(([l,v])=>items.push([esc(l),v,'',0]));
   $('gross').innerHTML=items.map(([l,v,s,p,pv])=>{pv=p?v:(pv||0);return `<div class="bar"><span>${l}${s?` <em>${s}</em>`:''}</span><b>${money(v)}</b><i><span style="width:${gross?(v-pv)/gross*100:0}%"></span><span class="r" style="width:${gross?pv/gross*100:0}%"></span></i></div>`}).join('');
   const inv=S.mode==='inv',O=num(S.pay.oth);$('m_ts').checked=!inv;$('m_inv').checked=inv;$('tsOnly').hidden=inv;$('entWrap').hidden=!inv;$('e_inc').checked=S.ent==='inc';$('e_sole').checked=S.ent!=='inc';$('invOnly').hidden=!inv;
   const ps=POS.find(p=>p[0]===r.pos)||POS[0];
 
-  $('gwlbl').textContent=inv?'Earnings':'Gross Wages';
+  $('gwlbl').textContent=inv?'Earnings':'Gross Pay';
   const I=gross,P=26,E=0;
   const w=deductions(I,P,E,t),wsum=w.C+w.C2+w.EI+w.fed+w.ont;
   const ya=deductions(O+I,1,0,t),yb=deductions(O,1,0,t),y={};for(const k of['C','C2','EI','fed','ont'])y[k]=Math.max(0,ya[k]-yb[k]);
@@ -417,9 +426,9 @@ function update(){
   const yI=money(I*P),bpaN=d.fed<0.005&&d.ont<0.005?` No income tax owing: ${yI} is within the basic personal amount and tax credits.`:d.fed<0.005?` No federal income tax owing: ${yI} is within the federal basic personal amount and tax credits.`:d.ont<0.005?` No provincial income tax owing: ${yI} is within the Ontario basic personal amount and tax credits.`:'';
   $('ye').innerHTML=!I?'':byPay?`Deductions calculated from estimated <b>${money(I*P)}</b> yearly income (${money(I)} × ${P} pay periods).${bpaN}`:`<b>Based on ${money(O)} of other income this year.</b> Payroll will likely hold back ${money(wsum)} on the cheque itself (this ${per} × ${P}), so the cheque may be about ${money(I-wsum)}. The ${money(Math.abs(diff))} difference ${diff>=0?'comes back as a refund':'is owed'} when you file.`;
   $('dbd').hidden=rows.length<2;
-  $('tbl').innerHTML='<thead><tr><th>Date</th><th>Day</th><th>Hours</th><th>Base</th><th>Overtime</th><th>Penalties</th><th>Total</th></tr></thead><tbody>'+rows.map(x=>`<tr><td>${dmy(x.date)}</td><td>${KIND[x.kind]}${x.hol?' · holiday':''}</td><td>${fx(x.hrs)}</td><td>${money(x.basePay)}</td><td>${money(x.otPay)}</td><td>${money(x.mpPay+x.taPay)}</td><td><b>${money(x.total)}</b></td></tr>`).join('')+'</tbody>';
+  $('tbl').innerHTML='<thead><tr><th>Date</th><th>Day</th><th>Hours</th><th>Base</th><th>Overtime</th><th>Penalties</th><th>Total</th></tr></thead><tbody>'+rows.map(x=>`<tr><td>${dmy(x.date)}</td><td>${dtn(x)}${x.kind!=='reg'?' · '+KIND[x.kind]:''}${x.hol?' · holiday':''}</td><td>${fx(x.hrs)}</td><td>${money(x.basePay)}</td><td>${money(x.otPay)}</td><td>${money(x.mpPay+x.taPay)}</td><td><b>${money(x.total)}</b></td></tr>`).join('')+'</tbody>';
   if(inv){
-    const hon=true,hst=gross*0.13,tot=gross+hst;
+    const hon=S.hst!=='0',hst=hon?gross*0.13:0,tot=gross+hst;$('h_chk').checked=hon;
     $('hstlbl').textContent='HST (13%)';$('hst').textContent=money(hst);$('itot').textContent=money(tot);
     $('herolbl').textContent='Invoice Total';$('net').textContent=money(tot);
     $('netsub').textContent='';
@@ -438,13 +447,22 @@ function update(){
   save();
 }
 function copyText(){const L=[];if(last.inv){const r=S.rules,rate=num(r.rate),hl=h=>`${fx(+h.toFixed(2))} hr${h===1?'':'s'}`;let all=0;
-    last.rows.forEach(x=>{L.push(dmy(x.date));
+    last.rows.forEach(x=>{L.push(dmy(x.date)+' - '+dtn(x));
       if(x.bk){let ph=0;Object.keys(x.bk).sort((a,b)=>a-b).forEach(k=>{const b=x.bk[k],h=b.base+b.ot+b.mp+b.ta+b.tr;if(!h)return;ph+=k*h;L.push(`${hl(h)} @ ${fx(+k)}x`)});all+=ph;if(last.rows.length===1)L.push(`Total Pay Hrs - ${fx(+ph.toFixed(2))}`)}
       else{L.push(`Day Rate: ${money(x.basePay)}`);if(x.otPay)L.push(`Overtime: ${money(x.otPay)}`);if(x.mpPay)L.push(`MP: ${money(x.mpPay)}`);if(x.taPay)L.push(`Turnaround: ${money(x.taPay)}`)}
       L.push('')});
     if(last.rows.length>1&&all)L.push(`Total Pay Hrs - ${fx(+all.toFixed(2))}`,'');
+    {const EX=(S.extras||[]).filter(x=>num(x.a));if(EX.length){L.push('Extras');EX.forEach(x=>{const n=exN(x);L.push(`${x.d.trim()||'Extra'}: ${n>1?money(num(x.a))+'/day × '+n+' = ':''}${money(num(x.a)*n)}`)});L.push('')}}
     if(r.basis!=='day')L.push(`Rate: ${money(rate)}/hr`);
-    L.push(`Earnings: ${money(last.gross)}`,`HST: ${money(last.hst)}`,`Invoice Total: ${money(last.tot)}`);return L.join('\n')}last.rows.forEach(x=>L.push(`${dmy(x.date)}  ${fx(x.hrs)} hrs  ${KIND[x.kind]}${x.hol?' (holiday)':''}${x.mp?'  MP '+fx(x.mp):''}${x.ta?'  TA '+fx(x.ta):''}  ${money(x.total)}`));L.push('');last.items.forEach(([l,v])=>L.push(`${l}: ${money(v)}`));L.push(`Gross Wages: ${money(last.gross)}`);last.dl.forEach(([l,v])=>L.push(`${l}: ${money(-v)}`));L.push(`Net Pay: ${money(last.net)}`);return L.join('\n')}
+    L.push(`Earnings: ${money(last.gross)}`,...(last.hst?[`HST: ${money(last.hst)}`]:[]),`Invoice Total: ${money(last.tot)}`);return L.join('\n')}
+  {const rate=num(S.rules.rate),hl=h=>`${fx(+h.toFixed(2))} hr${h===1?'':'s'}`;
+   last.rows.forEach(x=>{L.push(dmy(x.date)+' - '+dtn(x));
+     if(x.bk)Object.keys(x.bk).sort((a,b)=>a-b).forEach(k=>{const b=x.bk[k],h=b.base+b.ot+b.mp+b.ta+b.tr;if(h)L.push(`${hl(h)} @ ${fx(+k)}×: ${money(h*k*rate)}`)});
+     else{L.push(`Day Rate: ${money(x.basePay)}`);if(x.otPay)L.push(`Overtime: ${money(x.otPay)}`);if(x.mpPay)L.push(`MP: ${money(x.mpPay)}`);if(x.taPay)L.push(`Turnaround: ${money(x.taPay)}`)}
+     L.push('')});
+   {const EX=(S.extras||[]).filter(x=>num(x.a));if(EX.length){L.push('Extras');EX.forEach(x=>{const n=exN(x);L.push(`${x.d.trim()||'Extra'}: ${n>1?money(num(x.a))+'/day × '+n+' = ':''}${money(num(x.a)*n)}`)});L.push('')}}
+   L.push(`Gross Pay: ${money(last.gross)}`,`Net Pay: ${money(last.net)}`,'');
+   last.dl.forEach(([l,v])=>L.push(`${l}: ${money(-v)}`));return L.join('\n')}}
 function save(){try{localStorage.setItem('ac-ts-v1',JSON.stringify(S))}catch(e){}}
 function add(){const p=S.days[S.days.length-1];
   const today=new Date(),td=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
@@ -460,8 +478,8 @@ function start(data){
   S=data&&data.days?data:saved&&saved.days?saved:{days:[DEF()],rules:clone(R0),tax:clone(T0),pay:clone(P0)};
   S.days=[DEF()];S.sample=0;
   S.v=2;
-  S.rules={...R0};S.tax=clone(T0);S.pay={...P0,...S.pay,oth:85000};S.mode='inv';S.clock=S.clock||'24';S.ent='sole';
-  setInputs();drawDays();
+  S.rules={...R0};S.tax=clone(T0);S.pay={...P0,...S.pay,oth:85000};S.mode='inv';S.clock=S.clock||'24';S.ent='sole';S.hst='1';S.extras=[{d:'',a:''}];
+  setInputs();drawDays();if(typeof drawExtras==='function')drawExtras();
   window.claude?.hot?.snapshot?.(()=>S);
 }
 $('days').addEventListener('input',e=>{const c=e.target.closest('.day');if(c&&e.target.dataset.f==='date'){const sh=$('dshow'+c.dataset.i);if(sh)sh.innerHTML=dlong(e.target.value)}if(!c||!e.target.dataset.f)return;S.days[+c.dataset.i][e.target.dataset.f]=e.target.value;S.sample=0;$('samplenote').hidden=true;update()});
@@ -490,6 +508,7 @@ $('tp').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!
   const keep=[$('tp_h').scrollTop,$('tp_m').scrollTop];tpDraw();$('tp_h').scrollTop=keep[0];$('tp_m').scrollTop=keep[1];update()});
 document.addEventListener('pointerdown',e=>{if(tp&&!e.target.closest('#tp')&&!e.target.closest('.tbtn'))tpClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tp)tpClose()});
+$('h_chk').addEventListener('change',e=>{S.hst=e.target.checked?'1':'0';update()});
 for(const id of['e_inc','e_sole'])$(id).addEventListener('change',e=>{S.ent=e.target.value;update()});
 for(const id of['clk24','clk12'])$(id).addEventListener('change',e=>{S.clock=e.target.value;drawDays()});
 let cal=null;
@@ -511,11 +530,15 @@ document.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;co
 document.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;const[a,b]=k.split('.');S[a][b]=e.target.value;update()});
 $('add').onclick=add;
 for(const id of['m_ts','m_inv'])$(id).addEventListener('change',e=>{S.mode=e.target.value;update()});
-$('clear').onclick=()=>{S.days=[DEF()];S.sample=0;drawDays()};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(copyText());$('copied').textContent='Copied'}catch(e){$('copied').textContent='Copy was blocked here'}};
 /* phones: Day by Day sits between the days and the summary */
-{const mq=matchMedia('(max-width:980px)'),dbd=$('dbd'),home=dbd.parentNode,next=dbd.nextSibling,spot=$('add').closest('.row');
+{const mq=matchMedia('(max-width:980px)'),dbd=$('dbd'),home=dbd.parentNode,next=dbd.nextSibling,spot=$('extras');
  const place=()=>{if(mq.matches){spot.after(dbd);dbd.classList.add('inl')}else{home.insertBefore(dbd,next);dbd.classList.remove('inl')}};place();mq.addEventListener('change',place)}
+function exN(x){return Math.max(1,Math.floor(num(x.n))||1)}
+function drawExtras(){if(!S.extras||!S.extras.length)S.extras=[{d:'',a:''}];const X=S.extras;
+  $('extras').innerHTML=X.length?`<div class="day"><div class="dh"><span class="n">Extras</span></div>`+X.map((x,j)=>`<div class="exl"><input type="text" data-x="${j}" data-xf="d" placeholder="Kit rental, mileage, parking…" value="${esc(x.d)}" aria-label="Extra ${j+1} description"><span class="cur"><input type="number" step="0.01" inputmode="decimal" data-x="${j}" data-xf="a" placeholder="0.00" value="${esc(x.a)}" aria-label="Extra ${j+1} amount"></span><span class="qty"><input type="number" min="1" step="1" inputmode="numeric" data-x="${j}" data-xf="n" placeholder="1" value="${esc(x.n??'1')}" aria-label="Extra ${j+1} number of days"></span><button type="button" data-xr="${j}" aria-label="Remove extra ${j+1}">✕</button></div>`).join('')+`<div class="row" style="margin:6px 0 0"><button type="button" id="addxl">Add Line</button></div></div>`:'';update()}
+$('extras').addEventListener('input',e=>{const j=e.target.dataset.x;if(j==null)return;S.extras[+j][e.target.dataset.xf]=e.target.value;update()});
+$('extras').addEventListener('click',e=>{if(e.target.id==='addxl'){S.extras.push({d:'',a:''});drawExtras();return}const r=e.target.closest('[data-xr]');if(r){S.extras.splice(+r.dataset.xr,1);drawExtras()}});
 const h=window.claude?.hot;h?.ready?h.ready(start):start(h?.data??null);
 }
 </script>
