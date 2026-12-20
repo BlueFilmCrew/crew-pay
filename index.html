@@ -261,26 +261,26 @@ function calcDays(days,r){
       let stop=d.m2==='taken'&&m2s!=null?Math.min(m2s,mpEnd):d.m2==='wt'?null:mpEnd;
       if(stop!=null&&stop-due2>grace){mp2=roundTo((stop-due2)/60,0.5,'up');pen.push([tri+(due2-call-ll)/60,mp2,'mp']);}
     }
-    let ta=0,rest=null,taM=0;
-    if(prev&&dn-prev.dn<=1){rest=(dn*1440+start)-(prev.dn*1440+prev.wrap);const need=num(r.ta)*60;if(rest>=0&&rest<need){ta=roundTo((need-rest)/60,0.5,'up');taM=Math.min(cap,r.tamode==='fixed'?num(r.tam):prev.endM)}}
+    let ta=0,rest=null,taM=0,taMx=0,taF=()=>0;
+    if(prev&&dn-prev.dn<=1){rest=(dn*1440+start)-(prev.dn*1440+prev.wrap);const need=num(r.ta)*60;if(rest>=0&&rest<need){ta=roundTo((need-rest)/60,0.5,'up');taF=t=>Math.min(cap,r.tamode==='fixed'?num(r.tam):prev.cont(t));taM=taF(0);for(let u=0.5;u<ta-1e-9;u+=0.5)taMx=Math.max(taMx,taF(u));taMx=Math.max(taMx,taM)}}
     if(r.basis==='day'){
       const dm=Math.min(cap,(kind==='d6'?num(r.d6b):kind==='d7'?num(r.d7b):1)*(hol?num(r.hol):1)),fo=r.fot==='1';
       let fta=0;if(fo&&rest!=null){const need=num(r.fta)*60;if(rest>=0&&rest<need)fta=roundTo((need-rest)/60,0.5,'up')}
       const oh=fo?Math.max(0,hrs-num(r.fafter)):0;
       const res={i,date:d.date,kind,hol,hn,hrs,paid:hrs,flat:1,tr:tri+tro,mp:fo?mp1+mp2:0,mp2note,ta:fta,rest,basePay:num(r.day)*dm,ot:oh?{flat:oh}:{},otPay:oh*num(r.fotr),mpPay:fo?(mp1+mp2)*2*num(r.fpen):0,taPay:fta*2*num(r.fpen)};
-      res.total=res.basePay+res.otPay+res.mpPay+res.taPay;out[i]=res;prev={dn,wrap:end,endM:1};continue;
+      res.total=res.basePay+res.otPay+res.mpPay+res.taPay;out[i]=res;prev={dn,wrap:end,cont:()=>1};continue;
     }
     const base=t=>{let m;
       if(kind==='d6')m=t<g?num(r.d6b):d6[Math.min(Math.floor(t-g),d6.length-1)];
       else if(kind==='d7')m=t<g?num(r.d7b):d7[Math.min(Math.floor(t-g),d7.length-1)];
       else m=t<g?1:ot[Math.min(Math.floor(t-g),ot.length-1)];
       m=m||1;if(hol)m*=num(r.hol);return Math.min(cap,m)};
-    const res={i,date:d.date,kind,hol,hn,hrs,paid,mp:mp1+mp2,mp2note,ta,taM,rest,tr:tri+tro,basePay:0,ot:{},mpPay:0,taPay:0,total:0,bk:{}};
+    const res={i,date:d.date,kind,hol,hn,hrs,paid,mp:mp1+mp2,mp2note,ta,taM,taMx,rest,tr:tri+tro,basePay:0,ot:{},mpPay:0,taPay:0,total:0,bk:{}};
     const dt=0.25;
     for(let t=0;t<paid-1e-9;t+=dt){
       const m0=base(t);let pm=0,src='';
       for(const[s,len]of pen)if(t>=s-1e-9&&t<s+len-1e-9&&t<hrs){const p=t-s<1-1e-9?Math.min(cap,num(r.mp1)*m0):num(r.mp2);if(p>pm){pm=p;src='mp'}}
-      if(t<ta-1e-9&&taM>pm){pm=taM;src='ta'}
+      if(t<ta-1e-9){const q=taF(t);if(q>pm){pm=q;src='ta'}}
       const m=Math.min(cap,Math.max(m0,pm));
       {const c=m>m0?(src==='ta'?'ta':'mp'):(t<tri-1e-9||t>=tri+wh-1e-9&&t<hrs-1e-9)?'tr':(t<g?'base':'ot'),k=m.toFixed(2),b=res.bk[k]||(res.bk[k]={base:0,ot:0,mp:0,ta:0,tr:0});b[c]+=dt}
       if(t<g)res.basePay+=m0*rate*dt;else{const k=m0.toFixed(2);res.ot[k]=(res.ot[k]||0)+dt}
@@ -288,7 +288,7 @@ function calcDays(days,r){
     }
     res.otPay=Object.entries(res.ot).reduce((s,[k,h])=>s+k*h*rate,0);
     res.total=res.basePay+res.otPay+res.mpPay+res.taPay;
-    out[i]=res;prev={dn,wrap:end,endM:base(Math.max(0,hrs-dt))};
+    out[i]=res;prev={dn,wrap:end,cont:t=>base(hrs+t)};
   }
   return out;
 }
@@ -390,10 +390,9 @@ function update(){
     if(!x){el.innerHTML='<span>Enter date, call and wrap.</span>';return}
     base+=x.basePay;mp+=x.mpPay;ta+=x.taPay;gross+=x.total;for(const k in x.bk||{}){const b=bk[k]||(bk[k]={base:0,ot:0,mp:0,ta:0,tr:0});for(const c in b)b[c]+=x.bk[k][c]}for(const k in x.ot)ot[k]=(ot[k]||0)+x.ot[k];
     const bits=[`<b>${fx(x.hrs)} hrs worked</b>`];if(x.kind!=='reg')bits.push(KIND[x.kind]);if(x.hol)bits.push((x.hn||'Stat holiday')+' 2×');
-    if(!x.flat&&x.paid>x.hrs)bits.push(`paid ${fx(x.paid)} (guarantee)`);
     const oth=Object.values(x.ot).reduce((a,b)=>a+b,0);if(oth)bits.push(`${fx(oth)} hrs OT`);if(x.tr)bits.push(`${fx(x.tr)} hrs travel`);
-    if(x.mp)bits.push(`<span class="p">${fx(x.mp)} hrs MP${x.mp2note?' ('+x.mp2note+')':''}</span>`);
-    if(x.ta)bits.push(`<span class="p">turnaround short ${fx(x.ta)} hr${x.flat?'':` at ${fx(x.taM)}×`}</span>`);
+    if(x.mp)bits.push(`<span class="p">${fx(x.mp)} hrs meal penalty${x.mp2note?' ('+x.mp2note+')':''}</span>`);
+    if(x.ta)bits.push(`<span class="p">turnaround short ${fx(x.ta)} hr${x.flat?'':` at ${fx(x.taM)}${x.taMx>x.taM?'–'+fx(x.taMx):''}×`}</span>`);
     el.innerHTML=bits.map(b=>`<span>${b}</span>`).join('')+`<span class="t">${money(x.total)}</span>`;
     rows.push(x);
   });
@@ -402,9 +401,9 @@ function update(){
   if(ot.flat)items.push([`Overtime After ${fx(r.fafter)} hrs`,ot.flat*num(r.fotr),`${fx(ot.flat)} hrs × ${money(num(r.fotr))}`,0]);
   Object.keys(ot).filter(k=>k!=='flat').sort((a,b)=>a-b).forEach(k=>items.push([`Overtime at ${fx(+k)}×`,k*ot[k]*rate,`${fx(ot[k])} hrs × ${money(k*rate)}`,0]));
   if(mp)items.push(['MP',mp,'extra on top of hours',1]);
-  if(ta)items.push(['Turnaround Penalties',ta,'extra on top of hours',1]);
+  if(ta)items.push(['TA',ta,'extra on top of hours',1]);
   if(!flat){items.length=0;Object.keys(bk).sort((a,b)=>a-b).forEach(k=>{const b=bk[k],u=k*rate,h=b.base+b.ot+b.mp+b.ta+b.tr,parts=[];
-    if(b.base)parts.push(`${fx(b.base)} hrs base`);if(b.ot)parts.push(`${fx(b.ot)} hrs OT`);if(b.tr)parts.push(`${fx(b.tr)} hrs travel`);if(b.mp)parts.push(`<span class="pt">${fx(b.mp)} hr MP</span>`);if(b.ta)parts.push(`<span class="pt">${fx(b.ta)} hr turnaround</span>`);
+    if(b.base)parts.push(`${fx(b.base)} hrs base`);if(b.ot)parts.push(`${fx(b.ot)} hrs OT`);if(b.tr)parts.push(`${fx(b.tr)} hrs travel`);if(b.mp)parts.push(`<span class="pt">${fx(b.mp)} hr MP</span>`);if(b.ta)parts.push(`<span class="pt">${fx(b.ta)} hr TA</span>`);
     items.push([`At ${fx(+k)}×`,h*u,parts.join(' + ')+` × ${money(u)}`,0,(b.mp+b.ta)*u])})}
   const EX=(S.extras||[]).map(x=>{const n=exN(x);return[(x.d.trim()||'Extra')+(n>1?` (${n} days)`:''),num(x.a)*n]}).filter(([,v])=>v);const ext=EX.reduce((a,[,v])=>a+v,0);gross+=ext;EX.forEach(([l,v])=>items.push([esc(l),v,'',0]));
   $('gross').innerHTML=items.map(([l,v,s,p,pv])=>{pv=p?v:(pv||0);return `<div class="bar"><span>${l}${s?` <em>${s}</em>`:''}</span><b>${money(v)}</b><i><span style="width:${gross?(v-pv)/gross*100:0}%"></span><span class="r" style="width:${gross?pv/gross*100:0}%"></span></i></div>`}).join('');
@@ -485,7 +484,7 @@ function start(data){
 }
 $('days').addEventListener('input',e=>{const c=e.target.closest('.day');if(c&&e.target.dataset.f==='date'){const sh=$('dshow'+c.dataset.i);if(sh)sh.innerHTML=dlong(e.target.value)}if(!c||!e.target.dataset.f)return;S.days[+c.dataset.i][e.target.dataset.f]=e.target.value;S.sample=0;$('samplenote').hidden=true;update()});
 $('days').addEventListener('change',e=>{if(e.target.dataset.f){const c=e.target.closest('.day'),i=+c.dataset.i;S.days[i][e.target.dataset.f]=e.target.value;
-  if(e.target.dataset.f==='m2'){const v=e.target.value;$('m2c'+i).hidden=v!=='taken';$('m2l'+i).hidden=v!=='taken';$('m2row'+i).style.gridTemplateColumns=`repeat(${v==='taken'?3:1},minmax(0,1fr))`}
+  if(e.target.dataset.f==='m2'){const v=e.target.value;if(v==='taken'){const d=S.days[i],l=hm(d.lunch);if(l!=null){const t=(l+num(d.llen)+360)%1440,v2=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');d.m2s=v2;const b=$('d'+i+'_m2s');if(b)b.querySelector('span').textContent=tfmt(v2)}}$('m2c'+i).hidden=v!=='taken';$('m2l'+i).hidden=v!=='taken';$('m2row'+i).style.gridTemplateColumns=`repeat(${v==='taken'?3:1},minmax(0,1fr))`}
   update()}});
 let tp=null;
 const tpClose=()=>{$('tp').hidden=true;tp=null};
