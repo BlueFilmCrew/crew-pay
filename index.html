@@ -175,7 +175,7 @@ a{color:var(--acc)}
     <div class="tot"><span>Invoice Total</span><span id="itot"></span></div>
     <div id="sabox">
       <h3 class="sec">Estimated Tax</h3>
-      <div class="f" id="othWrap"><label>Estimated Yearly Income<span class="cur"><input id="p_oth2" data-k="pay.oth" type="number" step="1000"></span></label></div>
+      <div class="f" id="othWrap"><label>Estimated Yearly Income<span class="cur"><input id="p_oth2" data-k="pay.oth" data-c="1" type="text" inputmode="numeric" autocomplete="off"></span></label></div>
       <div id="sa"></div>
     </div>
     </div>
@@ -376,12 +376,13 @@ const dayCard=(d,i)=>`<div class="day" data-i="${i}">
  </div>
  <div class="foot"><button class="x" data-rm="${i}" aria-label="Remove day ${i+1}">Remove</button><div class="res" id="res${i}"></div></div></div>`;
 function drawDays(){if(typeof tpClose==='function'&&tp)tpClose();if(typeof calClose==='function'&&cal)calClose();$('days').innerHTML=S.days.map(dayCard).join('')||'<p class="mute">No days yet. Add your first day.</p>';$('samplenote').hidden=!S.sample;update()}
-function setInputs(){document.querySelectorAll('[data-k]').forEach(e=>{const[a,b]=e.dataset.k.split('.');e.value=S[a][b]})}
+const fmtC=v=>{const d=String(v??'').replace(/\D/g,'');return d?Number(d).toLocaleString('en-US'):''};const kv=(e,v)=>e.dataset.c?fmtC(v):String(v);
+function setInputs(){document.querySelectorAll('[data-k]').forEach(e=>{const[a,b]=e.dataset.k.split('.');e.value=kv(e,S[a][b])})}
 let last={};
 function tint(){document.querySelectorAll('#net,.sum .panel .bar b,.sum .panel .tot span:last-child,.sum .panel .ded span:last-child,.res .t').forEach(e=>{if(e.classList.contains('nt')||e.closest('.hchk'))return;const t=e.textContent,v=parseFloat(t.replace(/[^0-9.]/g,''))||0;e.classList.toggle('neg',v>0.004&&/[−-]/.test(t));e.classList.toggle('pos',v>0.004&&!/[−-]/.test(t))})}
 function update(){
   const r=S.rules,t={};for(const k in S.tax)t[k]=k==='fed'||k==='on'?S.tax[k]:num(S.tax[k]);
-  document.querySelectorAll('[data-k]').forEach(e=>{if(e!==document.activeElement){const[a,b]=e.dataset.k.split('.');if(e.value!==String(S[a][b]))e.value=S[a][b]}});
+  document.querySelectorAll('[data-k]').forEach(e=>{if(e!==document.activeElement){const[a,b]=e.dataset.k.split('.');if(e.value!==kv(e,S[a][b]))e.value=kv(e,S[a][b])}});
   cust();$('clk24').checked=S.clock!=='12';$('clk12').checked=S.clock==='12';
   const res=calcDays(S.days,r);
   let base=0,mp=0,ta=0,gross=0;const ot={},bk={};const rows=[];const flat=r.basis==='day';
@@ -526,8 +527,8 @@ document.addEventListener('pointerdown',e=>{if(cal&&!e.target.closest('#cal')&&!
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cal)calClose()});
 $('days').addEventListener('click',e=>{const db=e.target.closest('.dbox');if(db&&matchMedia('(pointer:fine)').matches){e.preventDefault();if(cal&&cal.box===db)calClose();else calOpen(db);return}const t=e.target.closest('.tbtn');if(!t)return;if(tp&&tp.btn===t){tpClose();return}tpOpen(t)});
 $('days').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){S.days.splice(+b.dataset.rm,1);drawDays()}});
-document.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;const[a,b]=k.split('.');S[a][b]=e.target.value;update()});
-document.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;const[a,b]=k.split('.');S[a][b]=e.target.value;update()});
+document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k)return;const[a,b]=k.split('.');if(t.dataset.c){const pos=t.selectionStart||0,nd=t.value.slice(0,pos).replace(/\D/g,'').length,raw=t.value.replace(/\D/g,'');S[a][b]=raw;t.value=fmtC(raw);let c=0,i=0;while(i<t.value.length&&c<nd){if(/\d/.test(t.value[i]))c++;i++}t.setSelectionRange(i,i)}else S[a][b]=t.value;update()});
+document.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k||e.target.dataset.c)return;const[a,b]=k.split('.');S[a][b]=e.target.value;update()});
 $('add').onclick=add;
 for(const id of['m_ts','m_inv'])$(id).addEventListener('change',e=>{S.mode=e.target.value;update()});
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(copyText());$('copied').textContent='Copied'}catch(e){$('copied').textContent='Copy was blocked here'}};
