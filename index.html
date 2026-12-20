@@ -6,16 +6,16 @@
 <title>Crew Pay Calculator</title>
 <meta name="claude:search" content="A film crew pay calculator for non-union Ontario commercial shoots at ACCP rates, for timesheet (T4 employee) or invoice (self-employed) jobs. Pick a crew position, enter travel, call, meal and wrap times for each day, and it works out straight time, overtime, meal penalties, turnaround and travel, then CPP, EI and income tax or HST. It looks like a film slate over a paper timesheet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Kalam:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f4f2,#0f1011);--card:light-dark(#fff,#1a1b1d);--ink:light-dark(#151617,#ececea);--mute:light-dark(#5d6166,#a4a8ad);--line:light-dark(#dedfdc,#2d2f32);--slate:#17181a;--acc:light-dark(#0a5cff,#5b93ff);--pen:light-dark(#d4002a,#ff5a6e);--soft:light-dark(#eef3ff,#18223a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.big{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
-h1{font-size:clamp(34px,5vw,52px)}h2{font-size:28px;margin-bottom:12px}h3{font-size:21px}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:32px;margin-bottom:12px}h3{font-size:24px}
 .band{padding-block:clamp(22px,3vw,44px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 header{background:var(--slate);color:#f4f4f2;padding-top:0}
@@ -25,25 +25,25 @@ header p{color:#b9bcc0;margin:8px 0 0;max-width:70ch}
 @media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
 .day{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
-.dh{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:10px}
-.dh .n{font-family:"Barlow Condensed";font-size:26px;font-weight:700;margin-right:4px;align-self:center}
+.dh{display:flex;flex-direction:column;gap:8px;align-items:stretch;margin-bottom:10px}
+.dh .n{font-family:Kalam,"Marker Felt",cursive;font-size:36px;font-weight:700;margin-right:4px;align-self:flex-start;line-height:1.1}
 .f{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px}
 .rows{display:grid;gap:10px}.day .r2{grid-template-columns:repeat(2,minmax(0,1fr))}.day .r3{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:520px){.day .r3{grid-template-columns:minmax(0,1fr)!important}}
-.tl{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute)}
-.tbtn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;background:var(--bg);font-weight:400;padding:8px 12px;text-align:left;font-variant-numeric:tabular-nums}
+.tl{display:flex;flex-direction:column;gap:3px;font-size:15px;color:var(--mute)}
+.tbtn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;background:var(--bg);font-weight:400;padding:0 12px;height:44px;text-align:left;font-variant-numeric:tabular-nums}
 .tbtn svg{color:var(--mute);flex:none}
 .tp{position:absolute;z-index:50;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px rgb(0 0 0/.18);padding:6px;width:168px}
-.seg.pill{margin:0;border-radius:999px;border-width:1px;border-color:var(--line);background:var(--bg)}.seg.pill span{padding:10px 16px;min-height:44px;font-size:15px;font-weight:600}.seg.pill input:checked+span{background:var(--ink);color:var(--bg)}
+.seg.pill{margin:0;border-radius:999px;border-width:1px;border-color:var(--line);background:var(--bg)}.seg.pill span{padding:10px 16px;min-height:44px;font-size:17px;font-weight:600}.seg.pill input:checked+span{background:var(--ink);color:var(--bg)}
 .tp .cols{display:flex;gap:4px}
 .tp .col{flex:1;max-height:228px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;overscroll-behavior:contain}
 .tp .col button{border:0;background:none;min-height:36px;padding:4px;font-weight:500;border-radius:6px;font-variant-numeric:tabular-nums}
 .tp .col button:hover{background:var(--soft)}.tp .col button.on{background:var(--acc);color:#fff}
 .tp .ft{display:flex;justify-content:space-between;gap:6px;margin-top:6px;border-top:1px solid var(--line);padding-top:6px}
 .tp .ft button{min-height:36px;padding:4px 12px}
-label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute)}
-input,select,button{font:inherit;font-size:16px;color:var(--ink)}
-input,select{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:8px 9px;min-height:44px;width:100%}
+label{display:flex;flex-direction:column;gap:3px;font-size:15px;color:var(--mute)}
+input,select,button{font:inherit;font-size:18px;color:var(--ink)}
+input,select{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:0 9px;height:44px;min-height:44px;width:100%}
 select{appearance:none;-webkit-appearance:none;padding-right:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23808489' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:12px 8px}
 input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 button{min-height:44px;border-radius:7px;border:1px solid var(--line);background:var(--card);padding:8px 14px;cursor:pointer;font-weight:600}
@@ -51,21 +51,22 @@ button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 button.x{margin-left:auto;color:var(--mute);font-weight:500}
 .foot{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .foot .x{margin:0}
-.res{flex:1 1 260px;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px 14px;font-size:14px;line-height:1.2;color:var(--mute);text-align:right}
-.res b{color:var(--ink)}.res .p{color:var(--pen);font-weight:600}.res .t{line-height:1;font-family:"Barlow Condensed";font-size:22px;color:var(--ink);font-weight:700}
+.res{flex:1 1 260px;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px 14px;font-size:16px;line-height:1.2;color:var(--mute);text-align:right}
+.res b{color:var(--ink)}.res .p{color:var(--pen);font-weight:600}.res .t{line-height:1;font-family:Kalam,"Marker Felt",cursive;font-size:22px;color:var(--ink);font-weight:700}
 .seg{display:flex;flex-wrap:wrap;gap:0;margin-bottom:16px;border:2px solid var(--ink);border-radius:9px;overflow:hidden;width:fit-content;max-width:100%}
-.seg label{flex:1 1 auto;color:var(--ink);font-size:16px;font-weight:600;cursor:pointer}
+.seg label{flex:1 1 auto;color:var(--ink);font-size:18px;font-weight:600;cursor:pointer}
 .seg input{position:absolute;opacity:0;width:1px;height:1px}
 .seg span{display:block;padding:10px 18px;min-height:44px}
-.seg em{font-style:normal;font-weight:400;font-size:13px;color:var(--mute);margin-left:6px}
+.seg em{font-style:normal;font-weight:400;font-size:15px;color:var(--mute);margin-left:6px}
 .seg input:checked+span{background:var(--ink);color:var(--bg)}.seg input:checked+span em{color:inherit;opacity:.75}
-.seg.sm{margin:-6px 0 16px;border-width:1.5px;border-radius:7px}.seg.sm label{font-size:13px}.seg.sm span{padding:6px 12px;min-height:30px}
-.cur{position:relative;display:block}.cur::before{content:"$";position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--ink);pointer-events:none;font-size:16px}.cur input{padding-left:23px;width:100%}
+.seg.tm{margin:0;height:44px;box-sizing:border-box}.seg.tm label{display:flex}.seg.tm span{min-height:0;height:100%;display:flex;align-items:center;padding:0 16px}
+.seg.sm{margin:-6px 0 16px;border-width:1.5px;border-radius:7px}.seg.sm label{font-size:15px}.seg.sm span{padding:6px 12px;min-height:30px}
+.cur{position:relative;display:block}.cur::before{content:"$";position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--ink);pointer-events:none;font-size:18px}.cur input{padding-left:23px;width:100%}
 .seg input:focus-visible+span{outline:3px solid var(--acc);outline-offset:-3px}
 .dmrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;align-items:end;margin:8px 0 12px}
 @media(max-width:420px){.dmrow{grid-template-columns:minmax(0,1fr)}}
 .opt{display:flex;border:1px solid var(--line);border-radius:7px;background:var(--bg);padding:3px;gap:3px;height:44px}
-.opt label{flex:1 1 0;color:var(--ink);font-size:14px;font-weight:600;cursor:pointer}
+.opt label{flex:1 1 0;color:var(--ink);font-size:16px;font-weight:600;cursor:pointer}
 .opt input{position:absolute;opacity:0;width:1px;height:1px}
 .opt span{display:flex;align-items:center;justify-content:center;text-align:center;height:100%;padding:0 8px;border-radius:5px;line-height:1.2;white-space:nowrap}
 .opt input:checked+span{background:var(--card);box-shadow:0 0 0 1px var(--line),0 1px 3px rgb(0 0 0/.12)}
@@ -74,30 +75,39 @@ button.x{margin-left:auto;color:var(--mute);font-weight:500}
 .sum{position:sticky;top:12px}
 @media(max-width:980px){.sum{position:static}}
 .hero{background:var(--slate);color:#f4f4f2;border-radius:10px;padding:18px;margin-bottom:14px}
-.hero .big{font-size:clamp(46px,6vw,64px)}
-.hero small{color:#b9bcc0;font-size:14px;display:block}
+.hero .big{font-size:clamp(46px,6vw,64px);font-family:Kalam,"Marker Felt",cursive;font-weight:700}
+.hero small{color:#b9bcc0;font-size:16px;display:block}
 .bars{display:grid;gap:7px;margin:6px 0 4px}
-.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:15px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:17px}
 .bar i{grid-column:1/-1;height:7px;border-radius:4px;background:var(--line);overflow:hidden}
 .bar i{display:flex}.bar i span{display:block;height:100%;background:var(--acc)}
 .bar i span.r{background:var(--pen)}.bar em .pt{color:var(--pen)}
-.bar em{font-style:normal;color:var(--mute);font-size:13px}
+.bar em{font-style:normal;color:var(--mute);font-size:15px}
 .tot{display:flex;justify-content:space-between;border-top:2px solid var(--ink);margin-top:8px;padding-top:6px;font-weight:600}
-.ded{display:flex;justify-content:space-between;font-size:15px;padding:3px 0;border-bottom:1px solid var(--line)}
+.ded{display:flex;justify-content:space-between;font-size:17px;padding:3px 0;border-bottom:1px solid var(--line)}
 .ded span:last-child,.bar b{font-variant-numeric:tabular-nums}
-.ye{background:var(--soft);border-radius:8px;padding:12px;margin-top:14px;font-size:15px}
-.mute{color:var(--mute);font-size:14px}
+.ye{background:var(--soft);border-radius:8px;padding:12px;margin-top:14px;font-size:17px}
+.mute{color:var(--mute);font-size:16px}
 details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 16px;margin-bottom:14px}
 summary{cursor:pointer;padding:14px 0;font-weight:600;min-height:44px}
 details .f{padding-bottom:16px}
 .rules p,.notes li{max-width:75ch}
 .notes{padding-left:20px}
 .scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:16px}
 th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
 th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
 a{color:var(--acc)}
 @media (prefers-reduced-motion:no-preference){.bar i span{transition:width .25s}}
+
+/* Estimated Tax opener styled like the Copy Breakdown button */
+.sum .panel details{background:none;border:0;border-radius:0;padding:0;margin:16px 0 0!important}
+.sum .panel summary{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:7px;background:var(--card);font-weight:600;list-style:none}
+.sum .panel summary::-webkit-details-marker{display:none}.sum .panel summary::after{content:"▾";font-size:.8em}.sum .panel details[open] summary::after{content:"▴"}
+.sum .panel details[open] summary{margin-bottom:12px}
+.sum .panel details .f{padding-bottom:12px}
+/* handwritten everywhere */
+*,*::before,*::after,input,select,button,textarea{font-family:Kalam,"Marker Felt",cursive!important}
 </style>
 </head>
 <body>
@@ -120,7 +130,7 @@ a{color:var(--acc)}
   </div></div>
   <div class="row" style="align-items:end">
     <label style="flex:1 1 300px;max-width:460px">Your Position<select id="r_pos" data-k="rules.pos"></select></label>
-    <div class="tl" style="flex:none">Time<div class="seg pill" role="radiogroup" aria-label="Time format">
+    <div class="tl" style="flex:none">Time<div class="seg tm" role="radiogroup" aria-label="Time format">
       <label><input type="radio" name="clk" id="clk24" value="24"><span>24 hr</span></label>
       <label><input type="radio" name="clk" id="clk12" value="12"><span>12 hr</span></label>
     </div></div>
@@ -175,7 +185,7 @@ a{color:var(--acc)}
 {
 const $=i=>document.getElementById(i);
 const POS=[
- ['ac','Assistant Camera (1st AC)','1st AC','hour',73.29,10],['ac2','2nd Assistant Camera','2nd AC','hour',57.56,10],['dit','DIT','DIT','hour',73.29,10],['vtr','VTR','VTR','hour',64.57,10],
+ ['ac','1st Assistant Camera','1st AC','hour',73.29,10],['ac2','2nd Assistant Camera','2nd AC','hour',57.56,10],['op','Camera Operator','Cam op','hour',150,10],['dit','DIT','DIT','hour',73.29,10],['vtr','VTR','VTR','hour',64.57,10],
  ['key','Keys','Key','hour',64.57,10],['2nd','2nds','2nd','hour',57.56,10],['3rd','3rds','3rd','hour',54.04,10],['snd','Sound Recordist','Sound recordist','hour',73.29,10],
  ['boom','Boom Operator','Boom op','hour',57.56,10],['ast','Assistant Stylist','Assistant stylist','hour',57.56,10],['amu','Assistant Make Up','Assistant make-up','hour',57.56,10],
  ['mh','Motorhome Driver (portal to portal)','Motorhome driver','hour',34.22,12],['cs','Craft Service (portal to portal)','Craft service','hour',37.19,12],['acs','Assistant Craft Service (portal to portal)','Assistant craft service','hour',29.81,12],
@@ -328,7 +338,7 @@ const CLK='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><c
 const tsel=(i,f,v,opt)=>`<button type="button" class="tbtn" id="d${i}_${f}" data-tf="${f}" data-opt="${opt}"><span>${tfmt(v)||'--:--'}</span>${CLK}</button>`;
 const dayCard=(d,i)=>`<div class="day" data-i="${i}">
  <div class="dh"><span class="n">Day ${i+1}</span>
-  <label style="flex:1 1 150px">Date<input type="date" id="d${i}_date" data-f="date" value="${esc(d.date)}"></label>
+  <label>Date<input type="date" id="d${i}_date" data-f="date" value="${esc(d.date)}"></label>
 </div>
  <div class="rows">
  <div class="f r2">
@@ -397,7 +407,8 @@ function update(){
   $('netsub').textContent='';
   // year-end view
   const diff=wsum-ysum,per={52:'week',26:'two weeks',12:'month'}[P]||'pay';
-  $('ye').innerHTML=!I?'':byPay?`Deductions estimated as if you earned <b>${money(I*P)}</b> a year (${money(I)} × ${P} pay periods).`:`<b>Based on ${money(O)} of other income this year.</b> Payroll will likely hold back ${money(wsum)} on the cheque itself (this ${per} × ${P}), so the cheque may be about ${money(I-wsum)}. The ${money(Math.abs(diff))} difference ${diff>=0?'comes back as a refund':'is owed'} when you file.`;
+  const yI=money(I*P),bpaN=d.fed<0.005&&d.ont<0.005?` No income tax owing: ${yI} is within the basic personal amount and tax credits.`:d.fed<0.005?` No federal income tax owing: ${yI} is within the federal basic personal amount and tax credits.`:d.ont<0.005?` No provincial income tax owing: ${yI} is within the Ontario basic personal amount and tax credits.`:'';
+  $('ye').innerHTML=!I?'':byPay?`Deductions calculated from estimated <b>${money(I*P)}</b> yearly income (${money(I)} × ${P} pay periods).${bpaN}`:`<b>Based on ${money(O)} of other income this year.</b> Payroll will likely hold back ${money(wsum)} on the cheque itself (this ${per} × ${P}), so the cheque may be about ${money(I-wsum)}. The ${money(Math.abs(diff))} difference ${diff>=0?'comes back as a refund':'is owed'} when you file.`;
   $('tbl').innerHTML='<thead><tr><th>Date</th><th>Day</th><th>Hours</th><th>Base</th><th>Overtime</th><th>Penalties</th><th>Total</th></tr></thead><tbody>'+rows.map(x=>`<tr><td>${dmy(x.date)}</td><td>${KIND[x.kind]}${x.hol?' · holiday':''}</td><td>${fx(x.hrs)}</td><td>${money(x.basePay)}</td><td>${money(x.otPay)}</td><td>${money(x.mpPay+x.taPay)}</td><td><b>${money(x.total)}</b></td></tr>`).join('')+'</tbody>';
   if(inv){
     const hon=true,hst=gross*0.13,tot=gross+hst;
