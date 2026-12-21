@@ -93,6 +93,7 @@ button.x{margin-left:auto;color:var(--mute);font-weight:500}
 .tot{display:flex;justify-content:space-between;border-top:2px solid var(--ink);margin-top:8px;padding-top:6px;font-weight:600}
 .ded{display:flex;justify-content:space-between;font-size:16px;padding:3px 0;border-bottom:1px solid var(--line)}
 .ded span:last-child,.bar b{font-variant-numeric:tabular-nums}
+.ye:empty{display:none!important}
 .ye{background:var(--soft);border-radius:8px;padding:12px;margin-top:14px;font-size:16px}
 .mute{color:var(--mute);font-size:15px}
 details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 16px;margin-bottom:14px}
@@ -110,7 +111,7 @@ a{color:var(--acc)}
 .sum .panel .sec{border-top:1.5px dashed color-mix(in srgb,var(--ink) 30%,transparent);margin-top:26px!important;padding-top:22px}
 .pos{color:light-dark(#1a7f37,#4ac26b)!important}.hero .pos{color:#4ac26b!important}.hero .neg{color:#ff6b6b!important}.neg{color:light-dark(#c62828,#ff6b6b)!important}
 .hchk{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;cursor:pointer;color:inherit!important;font-size:inherit!important}.hchk input{width:18px;height:18px;min-height:0;margin:0;flex:none;accent-color:var(--acc);align-self:center}.hchk span{line-height:1;display:block;transform:translateY(2px)}
-.exl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px 10px;align-items:end;padding:0 0 12px;margin-bottom:12px;border-bottom:1px dashed var(--line)}.exl .xd{grid-column:1/3}.exl>button{justify-self:end;min-height:44px;width:44px;padding:0;color:var(--mute)}.exl .cur input,.exl input{width:100%}
+.exl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px 10px;align-items:end;padding:0 0 12px;margin-bottom:12px;border-bottom:1px dashed var(--line)}.exl .xd{grid-column:1/3}.exl>button{justify-self:end;min-height:44px;width:auto;padding:0 14px;color:var(--mute);font-weight:500}.exl .cur input,.exl input{width:100%}
 .xh{width:96px}.xh select{width:100%}#extras.ts .xh{display:none}
 #sabox .f{margin:8px 0 8px}
 /* handwritten everywhere */
@@ -267,7 +268,7 @@ header h1{-webkit-text-stroke:.045em currentColor;letter-spacing:.02em!important
 .sum{padding-top:0!important;padding-bottom:0!important}
 .sumin{padding:18px 0}
 .sum{position:relative!important;top:auto!important}
-#copyrow{flex-direction:column;align-items:center;gap:6px;margin-bottom:0}
+#copyrow{flex-direction:column;align-items:center;gap:10px;margin-bottom:0}#fExp #cpclip{width:100%}
 .qbrow{display:flex;flex-direction:column;gap:8px;margin-top:12px}.qbf{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:10px}.qbf input{width:100%}#qbmsg{font-size:14px;min-height:1em}
 /* export still */
 #fExp .qbrow{margin-top:0}#fExp #qbdl,#fExp #copy{width:100%}
@@ -341,7 +342,7 @@ header h1{-webkit-text-stroke:.045em currentColor;letter-spacing:.02em!important
       <p class="mute" style="font-size:13px;margin:8px 0 0">Taxes are estimates. Actual amounts may differ.</p>
     </div>
   </div>
-  <div class="panel" id="fExp"><h3>Downloads</h3><div class="qbrow" id="qbrow" hidden><div class="qbf"><label>Customer<input id="qb_c" type="text" placeholder="Production company" autocomplete="off"></label><label>Invoice #<input id="qb_n" type="text" placeholder="1001" autocomplete="off"></label></div><button type="button" class="pri" id="qbdl">QuickBooks (.csv)</button><span class="mute" id="qbmsg"></span></div><div class="row" id="copyrow"><button class="pri" id="copy">Breakdown (.txt)</button><span class="mute" id="copied" style="align-self:center"></span></div></div>
+  <div class="panel" id="fExp"><h3>Downloads</h3><div class="qbrow" id="qbrow" hidden><div class="qbf"><label>Customer<input id="qb_c" type="text" placeholder="Production company" autocomplete="off"></label><label>Invoice #<input id="qb_n" type="text" placeholder="1001" autocomplete="off"></label></div><button type="button" class="pri" id="qbdl">QuickBooks (.csv)</button><span class="mute" id="qbmsg"></span></div><div class="row" id="copyrow"><button class="pri" id="copy">Breakdown (.txt)</button><button type="button" class="pri" id="cpclip">Copy to Clipboard</button><span class="mute" id="copied" style="align-self:center"></span></div></div>
 </div></aside>
 </div></main>
 
@@ -694,15 +695,17 @@ $('days').addEventListener('click',e=>{if(e.target.id==='add')add()});
 for(const id of['m_ts','m_inv'])$(id).addEventListener('change',e=>{S.mode=e.target.value;update()});
 let cpT;const cpMsg=m=>{const c=$('copied');clearTimeout(cpT);c.style.transition='none';c.style.opacity='1';c.textContent=m;cpT=setTimeout(()=>{c.style.transition='opacity .8s';c.style.opacity='0';cpT=setTimeout(()=>{c.textContent=''},800)},5000)};
 $('copy').onclick=()=>{const t=copyText(),nm=`breakdown${((S.qb&&S.qb.n)||'').trim()?'-'+S.qb.n.trim().replace(/[^\w-]+/g,'_'):''}.txt`;
-  const cp=navigator.clipboard?navigator.clipboard.writeText(t).then(()=>1,()=>0):Promise.resolve(0);
-  const fin=r=>cp.then(c=>cpMsg(r==='ok'?'Saved '+nm+(c?' · also copied':''):r==='declined'?(c?'Copied · download cancelled':'Download cancelled'):(c?'Copied':'Download unavailable here')));
+  const fin=r=>cpMsg(r==='ok'?'Saved '+nm:r==='declined'?'Download cancelled':'Download unavailable here');
   if(DLS){DLS.save({filename:nm,data:t}).then(()=>fin('ok'),e=>fin(e&&e.code==='declined'?'declined':'na'));return}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);fin('ok')}catch(e){fin('na')}};
+$('cpclip').onclick=()=>{const t=copyText();
+  const fb=()=>{try{const x=document.createElement('textarea');x.value=t;x.style.position='fixed';x.style.opacity='0';document.body.appendChild(x);x.select();const ok=document.execCommand('copy');x.remove();cpMsg(ok?'Copied to clipboard':'Copy isn’t available here')}catch(e){cpMsg('Copy isn’t available here')}};
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>cpMsg('Copied to clipboard'),fb);else fb()};
 function exN(x){return Math.max(1,Math.floor(num(x.n))||1)}
 function drawExtras(){if(!S.extras||!S.extras.length)S.extras=[{d:'',a:''}];const X=S.extras;
   const hb=(on,attr,lbl)=>`<label class="xh">HST<select ${attr} aria-label="${lbl}"><option value="1"${on?' selected':''}>Yes</option><option value="0"${on?'':' selected'}>No</option></select></label>`;
   $('extras').innerHTML=`<div class="day">`
-  +X.map((x,j)=>`<div class="exl">${j?'':'<div class="dh xt"><span class="n">Extras</span></div>'}<label class="xd">Description<input type="text" data-x="${j}" data-xf="d" placeholder="Kit rental, parking…" value="${esc(x.d)}"></label><button type="button" data-xr="${j}" aria-label="Remove extra ${j+1}">✕</button><label>Amount<span class="cur"><input type="number" step="0.01" inputmode="decimal" data-x="${j}" data-xf="a" placeholder="0.00" value="${esc(x.a)}"></span></label><label>Days<input type="number" min="1" step="1" inputmode="numeric" data-x="${j}" data-xf="n" placeholder="1" value="${esc(x.n??'1')}"></label>${hb(x.h!=='0',`data-x="${j}" data-xf="h"`,`Charge HST on extra ${j+1}`)}</div>`).join('')+`<div class="row" style="margin:6px 0 0"><button type="button" id="addxl">Add Line</button></div></div>`;update()}
+  +X.map((x,j)=>`<div class="exl">${j?'':'<div class="dh xt"><span class="n">Extras</span></div>'}<label class="xd">Description<input type="text" data-x="${j}" data-xf="d" placeholder="Kit rental, parking…" value="${esc(x.d)}"></label><button type="button" data-xr="${j}" aria-label="Clear extra ${j+1}">Clear</button><label>Amount<span class="cur"><input type="number" step="0.01" inputmode="decimal" data-x="${j}" data-xf="a" placeholder="0.00" value="${esc(x.a)}"></span></label><label>Days<input type="number" min="1" step="1" inputmode="numeric" data-x="${j}" data-xf="n" placeholder="1" value="${esc(x.n??'1')}"></label>${hb(x.h!=='0',`data-x="${j}" data-xf="h"`,`Charge HST on extra ${j+1}`)}</div>`).join('')+`<div class="row" style="margin:6px 0 0"><button type="button" id="addxl">Add Line</button></div></div>`;update()}
 $('extras').addEventListener('input',e=>{const t=e.target,v=t.type==='checkbox'?(t.checked?'1':'0'):t.value;const j=t.dataset.x;if(j==null)return;S.extras[+j][t.dataset.xf]=v;update()});
 $('extras').addEventListener('change',e=>{const t=e.target;if(t.type!=='checkbox')return;const v=t.checked?'1':'0';if(t.dataset.x!=null)S.extras[+t.dataset.x][t.dataset.xf]=v;update()});
 $('extras').addEventListener('click',e=>{if(e.target.id==='addxl'){S.extras.push({d:'',a:''});drawExtras();return}const r=e.target.closest('[data-xr]');if(r){S.extras.splice(+r.dataset.xr,1);drawExtras()}});
