@@ -35,7 +35,7 @@ header p{color:#b9bcc0;margin:8px 0 0;max-width:70ch}
 #dbd.inl{padding:18px 0 16px}#dbd.inl .wrap{padding:0;max-width:none}
 .dbox{position:relative;display:flex;align-items:center;height:44px;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:0 12px;cursor:pointer}.dbox:focus-within{outline:3px solid var(--acc);outline-offset:1px}.dbox input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;padding:0;border:0;min-width:0;cursor:pointer;-webkit-appearance:none;appearance:none}.dshow{flex:1;display:flex;align-items:center;justify-content:space-between;color:var(--ink);font-size:18px;pointer-events:none}.dshow svg{width:16px;height:16px;color:var(--mute)}
 @media(max-width:520px){.day .f{align-items:end}.day .f .tl>span,.day .f label{line-height:1.2}.day .r2,.day .r3{gap:8px}.tbtn{padding:0 8px;gap:4px}.tbtn svg{width:16px;height:16px}}
-.tl{display:flex;flex-direction:column;gap:3px;font-size:15px;color:var(--mute)}
+.tl{display:flex;flex-direction:column;gap:3px;font-size:15px;color:var(--mute)}.nd{color:var(--acc);font-weight:700;font-size:inherit;white-space:nowrap}
 .tbtn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;background:var(--bg);font-weight:400;padding:0 12px;height:44px;text-align:left;font-variant-numeric:tabular-nums}
 .tbtn svg{color:var(--mute);flex:none}
 .cal{position:absolute;z-index:50;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px rgb(0 0 0/.18);padding:8px;width:280px}.cal .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;font-weight:700}.cal .hd button{min-height:36px;min-width:36px;padding:0;border:0;background:none;font-size:20px}.cal .g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}.cal .g span{font-size:13px;color:var(--mute)}.cal .g button{min-height:34px;padding:0;border:0;background:none;border-radius:6px;font-variant-numeric:tabular-nums}.cal .g button:hover{background:var(--soft)}.cal .g button.td{outline:1px solid var(--line)}.cal .g button.on{background:var(--acc);color:#fff}
@@ -179,7 +179,7 @@ a{color:var(--acc)}
       <div id="sa"></div>
     </div>
     </div>
-    <div class="row sec" style="margin:0"><button id="copy">Copy Breakdown</button><span class="mute" id="copied" style="align-self:center"></span></div>
+    <div class="row sec" style="margin:0"><button class="pri" id="copy">Copy Breakdown</button><span class="mute" id="copied" style="align-self:center"></span></div>
   </div>
 </aside>
 </div></main>
@@ -210,13 +210,16 @@ const T0={cpp:5.95,cppb:4.95,ympe:74600,ex:3500,cmax:4230.45,c2:4,yampe:85000,ei
 const P0={dm:'pay',per:'52',ytd:0,oth:85000,hst:13,hston:'1'};
 const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const DT={scout:'Scout',prep:'Prep',shoot:'Shoot',wrap:'Wrap'};const dtn=x=>DT[(S.days[x.i]||{}).dt]||'Shoot';
-const DEF=()=>({date:todayISO(),dt:'shoot',type:'auto',hol:'auto',tin:'',call:'08:00',lunch:'13:00',llen:'60',m2:'none',m2s:'',m2len:'60',cwrap:'',wrap:'19:00',tout:''});
+const DEF=()=>({date:todayISO(),dt:'shoot',type:'auto',hol:'auto',tin:'0',call:'08:00',lunch:'13:00',llen:'60',m2:'none',m2s:'',m2len:'60',cwrap:'',wrap:'19:00',tout:'0'});
 let S;
 const clone=o=>JSON.parse(JSON.stringify(o));
 
 /* ---------- core math ---------- */
 const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
 const list=s=>String(s).split(/[ ,]+/).map(parseFloat).filter(isFinite);
+const mm=t=>{t=((t%1440)+1440)%1440;return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
+function nextDay(p,td){const n={...p,date:p.date?iso(dnum(p.date)+1):td,m2:'none',m2s:'',m2len:'60',cwrap:''};const c=hm(p.call);let w=hmx(p,'wrap',c);if(c!=null&&w!=null){while(w<=c)w+=1440;const call=w+num(p.tout)+600+num(p.tin)-1440,ll=p.llen==='0'?0:num(p.llen||60);n.call=mm(call);n.lunch=mm(call+300);n.wrap=mm(call+300+ll+300)}return n}
+const hmx=(d,f)=>hm(d[f]);
 const hm=s=>{if(!s)return null;const[h,m]=s.split(':').map(Number);return h*60+(m||0)};
 const dnum=s=>Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))/864e5;
 const iso=n=>new Date(n*864e5).toISOString().slice(0,10);
@@ -235,23 +238,23 @@ function calcDays(days,r){
   const out=days.map(()=>null);let prev=null,run=0;
   for(const i of order){
     const d=days[i],dn=dnum(d.date),call=hm(d.call);
-    let wrap=hm(d.wrap);while(wrap<=call)wrap+=1440;
-    let ts=hm(d.tin),te=hm(d.tout);if(ts!=null)while(ts>call)ts-=1440;if(te!=null)while(te<wrap)te+=1440;
+    let wrap=hmx(d,'wrap',call);while(wrap<=call)wrap+=1440;
+    const ts=num(d.tin)>0?call-num(d.tin):null,te=num(d.tout)>0?wrap+num(d.tout):null;
     const tri=ts==null?0:roundTo((call-ts)/60,0.25,'up'),tro=te==null?0:roundTo((te-wrap)/60,0.25,'up'),start=call-tri*60,end=wrap+tro*60;
     run=prev&&dn-prev.dn===1?run+1:(prev&&dn===prev.dn?run:1);
     let kind=run>=7?'d7':run===6?'d6':'reg';
     const hn=holidays(+d.date.slice(0,4))[dn];
     const hol=!!hn;
-    let ls=hm(d.lunch),ll=ls==null||d.llen==='0'?0:num(d.llen);if(ll===0)ls=null;
+    let ls=hmx(d,'lunch',call),ll=ls==null||d.llen==='0'?0:num(d.llen);if(ll===0)ls=null;
     if(ls!=null)while(ls<call)ls+=1440;
-    let m2s=hm(d.m2s);const m2l=d.m2==='taken'&&m2s!=null?num(d.m2len):0;
+    let m2s=hmx(d,'m2s',call);const m2l=d.m2==='taken'&&m2s!=null?num(d.m2len):0;
     if(m2s!=null)while(m2s<call)m2s+=1440;
     const worked=(wrap-call-ll-m2l)/60+(d.m2==='wt'?num(r.wt):0);
     const wh=Math.max(0,roundTo(worked,inc,r.round)),hrs=wh+tri+tro;
     const paid=Math.max(g,hrs);
     const grace=num(r.grace),mps=num(r.mps)*60;
     const pen=[];// [start,len,kind]
-    let cw=hm(d.cwrap);if(cw!=null){while(cw<call)cw+=1440;if(cw>wrap)cw=wrap}const mpEnd=cw??wrap;
+    let cw=hmx(d,'cwrap',call);if(cw!=null){while(cw<call)cw+=1440;if(cw>wrap)cw=wrap}const mpEnd=cw??wrap;
     const late1=(ls!=null?Math.min(ls,mpEnd):mpEnd)-(call+mps);
     let mp1=late1>grace?roundTo(late1/60,0.5,'up'):0;
     if(mp1)pen.push([tri+mps/60,mp1,'mp']);
@@ -282,7 +285,7 @@ function calcDays(days,r){
       for(const[s,len]of pen)if(t>=s-1e-9&&t<s+len-1e-9&&t<hrs){const p=t-s<1-1e-9?Math.min(cap,num(r.mp1)*m0):num(r.mp2);if(p>pm){pm=p;src='mp'}}
       if(t<ta-1e-9){const q=taF(t);if(q>pm){pm=q;src='ta'}}
       const m=Math.min(cap,Math.max(m0,pm));
-      {const c=m>m0?(src==='ta'?'ta':'mp'):(t<tri-1e-9||t>=tri+wh-1e-9&&t<hrs-1e-9)?'tr':(t<g?'base':'ot'),k=m.toFixed(2),b=res.bk[k]||(res.bk[k]={base:0,ot:0,mp:0,ta:0,tr:0});b[c]+=dt}
+      {const c=m>m0?(src==='ta'?'ta':'mp'):(t<g?'base':'ot'),k=m.toFixed(2),b=res.bk[k]||(res.bk[k]={base:0,ot:0,mp:0,ta:0,tr:0});b[c]+=dt}
       if(t<g)res.basePay+=m0*rate*dt;else{const k=m0.toFixed(2);res.ot[k]=(res.ot[k]||0)+dt}
       if(m>m0){if(src==='ta')res.taPay+=(m-m0)*rate*dt;else res.mpPay+=(m-m0)*rate*dt}
     }
@@ -349,6 +352,8 @@ const KIND={reg:'Regular day',d6:'6th consecutive',d7:'7th consecutive'};
 const tfmt=v=>{const m=/^(\d+):(\d+)/.exec(v||'');if(!m)return '';const H=+m[1];return S.clock==='12'?`${String(H%12||12).padStart(2,'0')}:${m[2]} ${H>=12?'PM':'AM'}`:`${String(H).padStart(2,'0')}:${m[2]}`};
 const CLK='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.5V8l2.5 1.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
 const tsel=(i,f,v,opt)=>`<button type="button" class="tbtn" id="d${i}_${f}" data-tf="${f}" data-opt="${opt}"><span>${tfmt(v)||'--:--'}</span>${CLK}</button>`;
+const trLbl=m=>{const h=Math.floor(m/60),n=m%60;return !m?'None':(h?h+' hr'+(h>1?'s':''):'')+(h&&n?' ':'')+(n?n+' min':'')};
+const trOpts=v=>{v=String(num(v));let o='';for(let m=0;m<=180;m+=15)o+=`<option value="${m}"${v===String(m)?' selected':''}>${trLbl(m)}</option>`;return o};
 const dayCard=(d,i)=>`<div class="day" data-i="${i}">
  <div class="dh"><span class="n">Day ${i+1}</span>
   <div class="f dtr"><label>Date<span class="dbox"><input type="date" id="d${i}_date" data-f="date" value="${esc(d.date)}"><span class="dshow" id="dshow${i}">${dlong(d.date)}</span></span></label>
@@ -356,7 +361,7 @@ const dayCard=(d,i)=>`<div class="day" data-i="${i}">
 </div>
  <div class="rows">
  <div class="f r2">
-  <div class="tl"><span>Travel</span>${tsel(i,"tin",d.tin,1)}</div>
+  <label>Travel<select id="d${i}_tin" data-f="tin">${trOpts(d.tin)}</select></label>
   <div class="tl"><span>Call</span>${tsel(i,"call",d.call,0)}</div>
  </div>
  <div class="f r2">
@@ -371,7 +376,7 @@ const dayCard=(d,i)=>`<div class="day" data-i="${i}">
  <div class="f r3">
   <div class="tl"><span>Camera Wrap</span>${tsel(i,"cwrap",d.cwrap,1)}</div>
   <div class="tl"><span>Wrap</span>${tsel(i,"wrap",d.wrap,0)}</div>
-  <div class="tl"><span>Travel</span>${tsel(i,"tout",d.tout,1)}</div>
+  <label>Travel<select id="d${i}_tout" data-f="tout">${trOpts(d.tout)}</select></label>
  </div>
  </div>
  <div class="foot"><button class="x" data-rm="${i}" aria-label="Remove day ${i+1}">Remove</button><div class="res" id="res${i}"></div></div></div>`;
@@ -380,7 +385,8 @@ const fmtC=v=>{const d=String(v??'').replace(/\D/g,'');return d?Number(d).toLoca
 function setInputs(){document.querySelectorAll('[data-k]').forEach(e=>{const[a,b]=e.dataset.k.split('.');e.value=kv(e,S[a][b])})}
 let last={};
 function tint(){document.querySelectorAll('#net,.sum .panel .bar b,.sum .panel .tot span:last-child,.sum .panel .ded span:last-child,.res .t').forEach(e=>{if(e.classList.contains('nt')||e.closest('.hchk'))return;const t=e.textContent,v=parseFloat(t.replace(/[^0-9.]/g,''))||0;e.classList.toggle('neg',v>0.004&&/[−-]/.test(t));e.classList.toggle('pos',v>0.004&&!/[−-]/.test(t))})}
-function update(){
+function markNext(){S.days.forEach((d,i)=>{const c=hm(d.call);['lunch','m2s','cwrap','wrap'].forEach(f=>{const b=$('d'+i+'_'+f);if(!b)return;const l=b.parentNode.querySelector(':scope>span');let t=l.querySelector('.nd');const on=c!=null&&hm(d[f])!=null&&hm(d[f])<c;if(on&&!t){t=document.createElement('b');t.className='nd';t.textContent='(Next Day)';l.append(' ',t)}else if(!on&&t){const p=t.previousSibling;if(p&&p.nodeType===3)p.remove();t.remove()}})})}
+function update(){markNext();
   const r=S.rules,t={};for(const k in S.tax)t[k]=k==='fed'||k==='on'?S.tax[k]:num(S.tax[k]);
   document.querySelectorAll('[data-k]').forEach(e=>{if(e!==document.activeElement){const[a,b]=e.dataset.k.split('.');if(e.value!==kv(e,S[a][b]))e.value=kv(e,S[a][b])}});
   cust();$('clk24').checked=S.clock!=='12';$('clk12').checked=S.clock==='12';
@@ -390,7 +396,7 @@ function update(){
     if(!x){el.innerHTML='<span>Enter date, call and wrap.</span>';return}
     base+=x.basePay;mp+=x.mpPay;ta+=x.taPay;gross+=x.total;for(const k in x.bk||{}){const b=bk[k]||(bk[k]={base:0,ot:0,mp:0,ta:0,tr:0});for(const c in b)b[c]+=x.bk[k][c]}for(const k in x.ot)ot[k]=(ot[k]||0)+x.ot[k];
     const bits=[`<b>${fx(x.hrs)} hrs worked</b>`];if(x.kind!=='reg')bits.push(KIND[x.kind]);if(x.hol)bits.push((x.hn||'Stat holiday')+' 2×');
-    const oth=Object.values(x.ot).reduce((a,b)=>a+b,0);if(oth)bits.push(`${fx(oth)} hrs OT`);if(x.tr)bits.push(`${fx(x.tr)} hrs travel`);
+    const oth=Object.values(x.ot).reduce((a,b)=>a+b,0);if(oth)bits.push(`${fx(oth)} hrs OT`);
     if(x.mp)bits.push(`<span class="p">${fx(x.mp)} hrs meal penalty${x.mp2note?' ('+x.mp2note+')':''}</span>`);
     if(x.ta)bits.push(`<span class="p">turnaround short ${fx(x.ta)} hr${x.flat?'':` at ${fx(x.taM)}${x.taMx>x.taM?'–'+fx(x.taMx):''}×`}</span>`);
     el.innerHTML=bits.map(b=>`<span>${b}</span>`).join('')+`<span class="t">${money(x.total)}</span>`;
@@ -403,7 +409,7 @@ function update(){
   if(mp)items.push(['MP',mp,'extra on top of hours',1]);
   if(ta)items.push(['TA',ta,'extra on top of hours',1]);
   if(!flat){items.length=0;Object.keys(bk).sort((a,b)=>a-b).forEach(k=>{const b=bk[k],u=k*rate,h=b.base+b.ot+b.mp+b.ta+b.tr,parts=[];
-    if(b.base)parts.push(`${fx(b.base)} hrs base`);if(b.ot)parts.push(`${fx(b.ot)} hrs OT`);if(b.tr)parts.push(`${fx(b.tr)} hrs travel`);if(b.mp)parts.push(`<span class="pt">${fx(b.mp)} hr MP</span>`);if(b.ta)parts.push(`<span class="pt">${fx(b.ta)} hr TA</span>`);
+    if(b.base)parts.push(`${fx(b.base)} hrs base`);if(b.ot)parts.push(`${fx(b.ot)} hrs OT`);if(b.mp)parts.push(`<span class="pt">${fx(b.mp)} hr MP</span>`);if(b.ta)parts.push(`<span class="pt">${fx(b.ta)} hr TA</span>`);
     items.push([`At ${fx(+k)}×`,h*u,parts.join(' + ')+` × ${money(u)}`,0,(b.mp+b.ta)*u])})}
   const EX=(S.extras||[]).map(x=>{const n=exN(x);return[(x.d.trim()||'Extra')+(n>1?` (${n} days)`:''),num(x.a)*n]}).filter(([,v])=>v);const ext=EX.reduce((a,[,v])=>a+v,0);gross+=ext;EX.forEach(([l,v])=>items.push([esc(l),v,'',0]));
   $('gross').innerHTML=items.map(([l,v,s,p,pv])=>{pv=p?v:(pv||0);return `<div class="bar"><span>${l}${s?` <em>${s}</em>`:''}</span><b>${money(v)}</b><i><span style="width:${gross?(v-pv)/gross*100:0}%"></span><span class="r" style="width:${gross?pv/gross*100:0}%"></span></i></div>`}).join('');
@@ -466,7 +472,7 @@ function copyText(){const L=[];if(last.inv){const r=S.rules,rate=num(r.rate),hl=
 function save(){try{localStorage.setItem('ac-ts-v1',JSON.stringify(S))}catch(e){}}
 function add(){const p=S.days[S.days.length-1];
   const today=new Date(),td=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
-  S.days.push(p?{...p,date:p.date?iso(dnum(p.date)+1):td,m2:'none',m2s:'',m2len:'60'}:DEF());drawDays()}
+  S.days.push(p?nextDay(p,td):DEF());drawDays()}
 
 $('r_pos').innerHTML='<option value="custom">Custom</option><optgroup label="Hourly">'+POS.filter(p=>p[3]==='hour').map(p=>`<option value="${p[0]}">${p[1]} · $${p[4].toFixed(2)}/hr</option>`).join('')+'</optgroup><optgroup label="Daily Rate">'+POS.filter(p=>p[3]==='day').map(p=>`<option value="${p[0]}">${p[1]} · $${p[4].toLocaleString('en-CA')}/day</option>`).join('')+'</optgroup>';
 $('r_pos').addEventListener('change',e=>{const p=POS.find(x=>x[0]===e.target.value);if(!p)return;Object.assign(S.rules,p[3]==='hour'?{basis:'hour',rate:p[4],guar:p[5]}:{basis:'day',day:p[4],fot:p[6]?'1':'0'})});
