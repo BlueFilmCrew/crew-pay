@@ -56,9 +56,9 @@ input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visi
 button{min-height:44px;border-radius:7px;border:1px solid var(--line);background:var(--card);padding:8px 14px;cursor:pointer;font-weight:600}
 button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 button.x{margin-left:auto;color:var(--mute);font-weight:500}
-.foot{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.foot{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);display:flex;flex-wrap:nowrap;gap:10px;align-items:center}
 .foot .x{margin:0}
-.res{flex:1 1 260px;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px 14px;font-size:15px;line-height:1.2;color:var(--mute);text-align:right}
+.res{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px 14px;font-size:15px;line-height:1.2;color:var(--mute);text-align:right}
 .res b{color:var(--ink)}.res .p{color:var(--pen);font-weight:600}.res .t{line-height:1;font-family:Kalam,"Marker Felt",cursive;font-size:21px;color:var(--ink);font-weight:700}
 .seg{display:flex;flex-wrap:wrap;gap:0;margin-bottom:16px;border:2px solid var(--ink);border-radius:9px;overflow:hidden;width:fit-content;max-width:100%}
 .seg label{flex:1 1 auto;color:var(--ink);font-size:17px;font-weight:600;cursor:pointer}
@@ -337,7 +337,7 @@ header h1{-webkit-text-stroke:.045em currentColor;letter-spacing:.02em!important
   <div class="panel" id="invOnly" hidden>
     <div id="sabox">
       <h3 class="sec">Taxes</h3>
-      <div class="f" id="othWrap"><label>Estimated Yearly Income<span class="cur"><input id="p_oth2" data-k="pay.oth" data-c="1" type="text" inputmode="numeric" autocomplete="off"></span></label></div>
+      <div class="f" id="othWrap"><label>Estimated Yearly Income<span class="cur"><input id="p_oth2" data-k="pay.oth" data-c="1" placeholder="85,000" type="text" inputmode="numeric" autocomplete="off"></span></label></div>
       <div id="sa"></div>
       <p class="mute" style="font-size:13px;margin:8px 0 0">Taxes are estimates. Actual amounts may differ.</p>
     </div>
@@ -367,7 +367,7 @@ const T0={cpp:5.95,cppb:4.95,ympe:74600,ex:3500,cmax:4230.45,c2:4,yampe:85000,ei
 const P0={dm:'pay',per:'52',ytd:0,oth:85000,hst:13,hston:'1'};
 const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const DT={scout:'Scout',prep:'Prep',shoot:'Shoot',wrap:'Wrap'};const dtn=x=>DT[(S.days[x.i]||{}).dt]||'Shoot';
-const DEF=()=>({date:todayISO(),dt:'shoot',type:'auto',hol:'auto',tin:'0',call:'08:00',lunch:'13:00',llen:'60',m2:'none',m2s:'',m2len:'60',cwrap:'',wrap:'19:00',tout:'0'});
+const DEF=()=>({date:todayISO(),dt:'shoot',type:'auto',hol:'auto',tin:'0',call:'08:00',lunch:'13:00',llen:'60',m2:'none',m2s:'',m2len:'60',cwrap:'19:00',wrap:'19:00',tout:'0',man:{}});
 let S;
 const clone=o=>JSON.parse(JSON.stringify(o));
 
@@ -375,7 +375,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
 const list=s=>String(s).split(/[ ,]+/).map(parseFloat).filter(isFinite);
 const mm=t=>{t=((t%1440)+1440)%1440;return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
-function nextDay(p,td){return{...p,date:p.date?iso(dnum(p.date)+1):td,call:'08:00',lunch:'13:00',llen:'60',m2:'none',m2s:'',m2len:'60',cwrap:'',wrap:'19:00'}}
+function nextDay(p,td){return{...p,date:p.date?iso(dnum(p.date)+1):td,call:'08:00',lunch:'13:00',llen:'60',m2:'none',m2s:'',m2len:'60',cwrap:'19:00',wrap:'19:00',man:{}}}
 const hmx=(d,f)=>hm(d[f]);
 const hm=s=>{if(!s)return null;const[h,m]=s.split(':').map(Number);return h*60+(m||0)};
 const dnum=s=>Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))/864e5;
@@ -536,7 +536,7 @@ const dayCard=(d,i)=>`<div class="day" data-i="${i}">
   <label>Travel<select id="d${i}_tout" data-f="tout">${trOpts(d.tout)}</select></label>
  </div>
  </div>
- <div class="foot"><button class="x" data-rm="${i}" aria-label="Remove day ${i+1}">Remove</button><div class="res" id="res${i}"></div></div></div>`;
+ <div class="foot"><button class="x" data-rm="${i}" aria-label="Remove day ${i+1}">Remove</button><button class="x" data-clr="${i}" aria-label="Clear day ${i+1}">Clear</button><div class="res" id="res${i}"></div></div></div>`;
 function drawDays(){if(typeof tpClose==='function'&&tp)tpClose();if(typeof calClose==='function'&&cal)calClose();$('days').innerHTML=(S.days.map(dayCard).join('')||'<p class="mute">No days yet. Add your first day.</p>')+'<div class="row" id="addrow" style="margin:6px 0 0"><button type="button" id="add">Add Day</button></div>';$('samplenote').hidden=!S.sample;update()}
 const fmtC=v=>{const d=String(v??'').replace(/\D/g,'');return d?Number(d).toLocaleString('en-US'):''};const kv=(e,v)=>e.dataset.c?fmtC(v):String(v);
 function setInputs(){document.querySelectorAll('[data-k]').forEach(e=>{const[a,b]=e.dataset.k.split('.');e.value=kv(e,S[a][b])})}
@@ -598,7 +598,7 @@ function update(){markNext();
       $('sa').innerHTML=gross?`<div class="ded"><span>Federal Corporate Tax (9%)</span><span>${money(-gross*0.09)}</span></div><div class="ded"><span>Provincial Corporate Tax (2.2%)</span><span>${money(-gross*0.022)}</span></div><div class="tot"><span>Set Aside</span><span>${money(-sa)}</span></div><p class="ye">Effective tax rate: 11.2%. Personal tax comes later, on what you pay yourself.</p>`:'';
     }else{
     const Y=Math.max(O,gross),yr=seCost(0,Y,t),sh=gross/Y,a={cpp:yr.cpp*sh},fT=yr.fed*sh,oT=yr.ont*sh,it=fT+oT,sa0=it+a.cpp;
-    const noCPP=a.cpp<0.005;$('sa').innerHTML=gross?`${noCPP?'':`<div class="ded"><span>CPP</span><span>${money(-a.cpp)}</span></div>`}<div class="ded"><span>Federal Income Tax</span><span>${money(-fT)}</span></div><div class="ded"><span>Provincial Income Tax</span><span>${money(-oT)}</span></div><div class="tot"><span>Set Aside</span><span>${money(-sa0)}</span></div><p class="ye">Effective tax rate: ${(sa0/gross*100).toFixed(1)}%. No EI on self-employed income.${noCPP?` CPP maxed out (yearly income over $${Math.round(t.yampe).toLocaleString("en-CA")}).`:''}</p>`:'';
+    const noCPP=a.cpp<0.005;$('sa').innerHTML=gross?`${noCPP?'':`<div class="ded"><span>CPP</span><span>${money(-a.cpp)}</span></div>`}<div class="ded"><span>Federal Income Tax</span><span>${money(-fT)}</span></div><div class="ded"><span>Provincial Income Tax</span><span>${money(-oT)}</span></div><div class="tot"><span>Set Aside</span><span>${money(-sa0)}</span></div><p class="ye">Effective tax rate: ${(sa0/gross*100).toFixed(1)}%. No EI on self-employed income.${noCPP?(Y>t.yampe?` CPP maxed out (yearly income over $${Math.round(t.yampe).toLocaleString("en-CA")}).`:` No CPP on yearly income under $${Math.round(t.ex).toLocaleString("en-CA")}.`):''}${O?'':' Based on this invoice alone. Add your estimated yearly income for a better estimate.'}</p>`:'';
     sa=sa0}
     tint();last={rows,items,gross,inv,hst,tot,sa};save();
     return;
@@ -615,7 +615,7 @@ function copyText(){const L=[];if(S.mode==='inv'){const c=((S.qb&&S.qb.c)||'').t
     if(last.rows.length>1&&all)L.push(`Total Pay Hrs - ${fx(+all.toFixed(2))}`,'');
     {const fmt=x=>{const n=exN(x);return `${x.d.trim()||'Extra'}: ${n>1?money(num(x.a))+'/day × '+n+' = ':''}${money(num(x.a)*n)}`};const A=(S.extras||[]).filter(x=>num(x.a)),hon=S.hst!=='0',EX=A.filter(x=>!hon||x.h!=='0'),DB=A.filter(x=>hon&&x.h==='0');if(EX.length){L.push('Extras');EX.forEach(x=>L.push(fmt(x)));L.push('')}if(DB.length){L.push('Disbursements (no HST)');DB.forEach(x=>L.push(fmt(x)));L.push('')}}
     if(r.basis!=='day')L.push(`Rate: ${money(rate)}/hr`);
-    L.push(`Earnings: ${money(last.gross)}`,...(last.hst?[`HST: ${money(last.hst)}`]:[]),`Invoice Total: ${money(last.tot)}`);{const T=[...document.querySelectorAll('#sa .ded, #sa .tot')].map(e=>{const c=e.querySelectorAll('span');return c.length>1?`${c[0].textContent.trim()}: ${c[c.length-1].textContent.trim()}`:''}).filter(Boolean);if(T.length){L.push('','Estimated Taxes');if(S.ent!=='inc')L.push(`Estimated Yearly Income: ${money(num(S.pay.oth))}`);L.push(...T)}}return L.join('\n')}
+    L.push(`Earnings: ${money(last.gross)}`,...(last.hst?[`HST: ${money(last.hst)}`]:[]),`Invoice Total: ${money(last.tot)}`);{const T=[...document.querySelectorAll('#sa .ded, #sa .tot')].map(e=>{const c=e.querySelectorAll('span');return c.length>1?`${c[0].textContent.trim()}: ${c[c.length-1].textContent.trim()}`:''}).filter(Boolean);if(T.length){L.push('','Estimated Taxes');if(S.ent!=='inc'&&num(S.pay.oth))L.push(`Estimated Yearly Income: ${money(num(S.pay.oth))}`);L.push(...T)}}return L.join('\n')}
   {const rate=num(S.rules.rate),hl=h=>`${fx(+h.toFixed(2))} hr${h===1?'':'s'}`;
    last.rows.forEach(x=>{L.push(dmy(x.date)+' - '+dtn(x));
      if(x.bk)Object.keys(x.bk).sort((a,b)=>a-b).forEach(k=>{const b=x.bk[k],h=b.base+b.ot+b.mp+b.ta+b.tr;if(h)L.push(`${hl(h)} @ ${fx(+k)}×: ${money(h*k*rate)}`)});
@@ -639,15 +639,30 @@ function start(data){
   S=data&&data.days?data:saved&&saved.days?saved:{days:[DEF()],rules:clone(R0),tax:clone(T0),pay:clone(P0)};
   S.days=[DEF()];S.sample=0;
   S.v=2;
-  S.rules={...R0};S.tax=clone(T0);S.pay={...P0,...S.pay,oth:85000};S.mode='inv';S.clock=S.clock||'24';S.ent='sole';S.hst='1';S.extras=[{d:'',a:''}];S.qb={c:'',n:''};
+  S.rules={...R0};S.tax=clone(T0);S.pay={...P0,...S.pay,oth:''};S.mode='inv';S.clock=S.clock||'24';S.ent='sole';S.hst='1';S.extras=[{d:'',a:''}];S.qb={c:'',n:''};
   setInputs();drawDays();if(typeof drawExtras==='function')drawExtras();
   window.claude?.hot?.snapshot?.(()=>S);
 }
 $('days').addEventListener('input',e=>{const c=e.target.closest('.day');if(c&&e.target.dataset.f==='date'){const sh=$('dshow'+c.dataset.i);if(sh)sh.innerHTML=dlong(e.target.value)}if(!c||!e.target.dataset.f)return;S.days[+c.dataset.i][e.target.dataset.f]=e.target.value;S.sample=0;$('samplenote').hidden=true;update()});
 $('days').addEventListener('change',e=>{if(e.target.dataset.f){const c=e.target.closest('.day'),i=+c.dataset.i;S.days[i][e.target.dataset.f]=e.target.value;
   if(e.target.dataset.f==='tin'){S.days[i].tout=e.target.value;const o=$('d'+i+'_tout');if(o)o.value=e.target.value}
-  if(e.target.dataset.f==='m2'){const v=e.target.value;if(v==='taken'){const d=S.days[i],l=hm(d.lunch);if(l!=null){const t=(l+num(d.llen)+360)%1440,v2=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');d.m2s=v2;const b=$('d'+i+'_m2s');if(b)b.querySelector('span').textContent=tfmt(v2)}}$('m2c'+i).hidden=v!=='taken';$('m2l'+i).hidden=v!=='taken';$('m2row'+i).style.gridTemplateColumns=`repeat(${v==='taken'?3:1},minmax(0,1fr))`}
+  if(e.target.dataset.f==='m2'){const v=e.target.value;$('m2c'+i).hidden=v!=='taken';$('m2l'+i).hidden=v!=='taken';$('m2row'+i).style.gridTemplateColumns=`repeat(${v==='taken'?3:1},minmax(0,1fr))`}
+  if(['tin','tout','llen','m2','m2len'].includes(e.target.dataset.f))cascade(i);
   update()}});
+/* auto-fill: travel start + 5h = lunch, lunch end + 5h - travel home = wrap (or 2nd meal end + 1h); a time picked by hand stays put */
+const hmS=t=>{t=((t%1440)+1440)%1440;return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
+function cascade(i,src){const d=S.days[i],man=d.man||(d.man={}),c=hm(d.call);if(c==null)return;
+  const set=(f,v)=>{d[f]=v;const b=$('d'+i+'_'+f);if(b)b.firstChild.textContent=tfmt(v)||'--:--'};
+  const st=c-num(d.tin);
+  if(!man.lunch)set('lunch',hmS(st+300));
+  let l=hm(d.lunch),base;if(l==null)base=st+300;else{while(l<st)l+=1440;base=l+(d.llen==='0'?0:num(d.llen))}
+  let w=base+300-num(d.tout);
+  if(d.m2==='taken'){if(!man.m2s)set('m2s',hmS(base+360));let m=hm(d.m2s);if(m!=null){while(m<base)m+=1440;w=m+num(d.m2len)+60}}
+  if(!man.wrap)set('wrap',hmS(w));
+  if(!man.cwrap)set('cwrap',d.wrap);
+  /* wrap is never before camera wrap: a later camera wrap pushes wrap out; a wrap picked earlier pulls camera wrap back to match */
+  const ab=v=>{let t=hm(v);if(t==null)return null;while(t<c)t+=1440;return t},cw=ab(d.cwrap),wa=ab(d.wrap);
+  if(cw!=null&&wa!=null&&cw>wa){if(src==='wrap'){man.cwrap=0;set('cwrap',d.wrap)}else set('wrap',d.cwrap)}}
 let tp=null;
 const tpClose=()=>{$('tp').hidden=true;tp=null};
 function tpDraw(){const v=S.days[tp.i][tp.f],m=/^(\d+):(\d+)/.exec(v||''),H=m?+m[1]:null,M=m?+m[2]:null,h=H;
@@ -667,6 +682,8 @@ $('tp').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!
     if(t.dataset.p==="m")M=+t.dataset.v;
     tp['p'+t.dataset.p]=1;
     S.days[tp.i][tp.f]=String(H).padStart(2,'0')+':'+String(M).padStart(2,'0')}
+  if(['lunch','m2s','cwrap','wrap'].includes(tp.f)){const d=S.days[tp.i];(d.man||(d.man={}))[tp.f]=1}
+  if(t.id!=='tp_ok')cascade(tp.i,tp.f);
   tp.btn.firstChild.textContent=tfmt(S.days[tp.i][tp.f])||'--:--';S.sample=0;$('samplenote').hidden=true;
   const keep=[$('tp_h').scrollTop,$('tp_m').scrollTop];tpDraw();$('tp_h').scrollTop=keep[0];$('tp_m').scrollTop=keep[1];update();if(tp&&tp.ph&&tp.pm&&(S.clock!=='12'||tp.pa))tpClose()});
 document.addEventListener('pointerdown',e=>{if(tp&&!e.target.closest('#tp')&&!e.target.closest('.tbtn'))tpClose()});
@@ -688,7 +705,7 @@ $('cal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
 document.addEventListener('pointerdown',e=>{if(cal&&!e.target.closest('#cal')&&!e.target.closest('.dbox'))calClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cal)calClose()});
 $('days').addEventListener('click',e=>{const db=e.target.closest('.dbox');if(db&&matchMedia('(pointer:fine)').matches){e.preventDefault();if(cal&&cal.box===db)calClose();else calOpen(db);return}const t=e.target.closest('.tbtn');if(!t)return;if(tp&&tp.btn===t){tpClose();return}tpOpen(t)});
-$('days').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){S.days.splice(+b.dataset.rm,1);drawDays()}});
+$('days').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){S.days.splice(+b.dataset.rm,1);drawDays()}const c=e.target.closest('[data-clr]');if(c){const k=+c.dataset.clr;S.days[k]={...DEF(),date:S.days[k].date};drawDays()}});
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k)return;const[a,b]=k.split('.');if(t.dataset.c){const pos=t.selectionStart||0,nd=t.value.slice(0,pos).replace(/\D/g,'').length,raw=t.value.replace(/\D/g,'');S[a][b]=raw;t.value=fmtC(raw);let c=0,i=0;while(i<t.value.length&&c<nd){if(/\d/.test(t.value[i]))c++;i++}t.setSelectionRange(i,i)}else S[a][b]=t.value;update()});
 document.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k||e.target.dataset.c)return;const[a,b]=k.split('.');S[a][b]=e.target.value;update()});
 $('days').addEventListener('click',e=>{if(e.target.id==='add')add()});
