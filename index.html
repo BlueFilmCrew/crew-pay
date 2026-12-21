@@ -146,10 +146,10 @@ body{background:#fff!important;color:#000}
 
 /* frames per section */
 .sum{counter-reset:fc}
-.sum>.hero,.sum>.panel{counter-increment:fc}
+.sumin>.hero,.sumin>.panel{counter-increment:fc}
 .sum .hero::before,.sum .panel::before{content:counter(fc) "D"!important}
 .sum .hero::after,.sum .panel::after{content:"\25B6  " counter(fc)!important}
-.sum>.panel{margin:0 0 18px!important}
+.sumin>.panel{margin:0 0 18px!important}
 .sum .panel h3.sec{border:0!important;margin-top:0!important;padding-top:0!important}
 #copyrow{margin:0;padding:0 0 2px}
 #copyrow .mute{color:#cfd2d6}
@@ -258,6 +258,16 @@ main select:not(#days select):not(#extras select):not(#setup select),main input[
 @media(max-width:520px){#setup{padding:18px 24px}#setup::before{left:6px}#setup::after{right:6px}#setup::before,#setup::after{width:13px;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2713%27%20height%3D%2718%27%3E%3Crect%20x%3D%270%27%20y%3D%274.5%27%20width%3D%2713%27%20height%3D%279%27%20rx%3D%272%27%20fill%3D%27black%27/%3E%3C/svg%3E") 0 4px/13px 18px repeat-y;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2713%27%20height%3D%2718%27%3E%3Crect%20x%3D%270%27%20y%3D%274.5%27%20width%3D%2713%27%20height%3D%279%27%20rx%3D%272%27%20fill%3D%27black%27/%3E%3C/svg%3E") 0 4px/13px 18px repeat-y;-webkit-mask-position:0 0;mask-position:0 0}#setup .setf{padding-left:11px;padding-right:11px}}
 /* whole sprockets only: space holes evenly so none are cut at top or bottom */
 #days::before,#days::after,#extras::before,#extras::after,.sum::before,.sum::after,#setup::before,#setup::after{-webkit-mask-repeat:no-repeat space!important;mask-repeat:no-repeat space!important}
+/* handwritten font trial */
+*,*::before,*::after,input,select,button,textarea,h1,h2,h3,.dh .n,.hero .big,.res .t{font-family:Kalam,"Marker Felt",cursive!important}
+#days .day::before,#days .day::after,.sum .hero::before,.sum .hero::after,.sum .panel::before,.sum .panel::after,#extras .exl::before,#extras .exl::after,#setup .setf::before,#setup .setf::after{font-family:"IBM Plex Mono",ui-monospace,monospace!important}
+h1,h2,h3,.dh .n,.hero .big,.res .t{font-weight:700!important}
+header h1{-webkit-text-stroke:.045em currentColor;letter-spacing:.02em!important}
+/* summary scrolls with the page (not sticky) */
+.sum{padding-top:0!important;padding-bottom:0!important}
+.sumin{padding:18px 0}
+.sum{position:relative!important;top:auto!important}
+#copyrow{flex-direction:column;align-items:center;gap:6px;margin-bottom:0}
 </style>
 </head>
 <body>
@@ -295,7 +305,7 @@ main select:not(#days select):not(#extras select):not(#setup select),main input[
 
 </section>
 
-<aside class="sum">
+<aside class="sum"><div class="sumin">
   <div class="hero">
     <div class="big" id="net">$0.00</div>
     <small id="herolbl">Estimated Take-Home</small>
@@ -326,7 +336,7 @@ main select:not(#days select):not(#extras select):not(#setup select),main input[
     </div>
   </div>
   <div class="row" id="copyrow"><button class="pri" id="copy">Copy Breakdown</button><span class="mute" id="copied" style="align-self:center"></span></div>
-</aside>
+</div></aside>
 </div></main>
 
 <section class="band" id="dbd" style="padding-top:0" hidden><div class="wrap">
@@ -597,7 +607,7 @@ function update(){markNext();
   tint();last={rows,items,gross,I,dl,net,O};
   save();
 }
-function copyText(){const L=[];if(last.inv){const r=S.rules,rate=num(r.rate),hl=h=>`${fx(+h.toFixed(2))} hr${h===1?'':'s'}`;let all=0;
+function copyText(){const L=[];{const jp=POS.find(x=>x[0]===S.rules.pos);if(jp){L.push(jp[1]);L.push('')}}if(last.inv){const r=S.rules,rate=num(r.rate),hl=h=>`${fx(+h.toFixed(2))} hr${h===1?'':'s'}`;let all=0;
     last.rows.forEach(x=>{L.push(dmy(x.date)+' - '+dtn(x));
       if(x.bk){let ph=0;Object.keys(x.bk).sort((a,b)=>a-b).forEach(k=>{const b=x.bk[k],h=b.base+b.ot+b.mp+b.ta+b.tr;if(!h)return;ph+=k*h;L.push(`${hl(h)} @ ${fx(+k)}x`)});all+=ph;if(last.rows.length===1)L.push(`Total Pay Hrs - ${fx(+ph.toFixed(2))}`)}
       else{L.push(`Day Rate: ${money(x.basePay)}`);if(x.otPay)L.push(`Overtime: ${money(x.otPay)}`);if(x.mpPay)L.push(`MP: ${money(x.mpPay)}`);if(x.taPay)L.push(`Turnaround: ${money(x.taPay)}`)}
