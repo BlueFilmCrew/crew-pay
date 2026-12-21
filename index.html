@@ -132,8 +132,8 @@ a{color:var(--acc)}
     <label><input type="radio" name="mode" id="m_ts" value="ts"><span>Timesheet</span></label>
   </div>
   <div id="entWrap" hidden><div class="seg sm" role="radiogroup" aria-label="Business type">
-    <label><input type="radio" name="ent" id="e_inc" value="inc"><span>Incorporated</span></label>
     <label><input type="radio" name="ent" id="e_sole" value="sole"><span>Sole Proprietor</span></label>
+    <label><input type="radio" name="ent" id="e_inc" value="inc"><span>Incorporated</span></label>
   </div></div>
   <div class="row" style="align-items:end">
     <label style="flex:1 1 170px;max-width:460px">Your Position<select id="r_pos" data-k="rules.pos"></select></label>
@@ -174,9 +174,10 @@ a{color:var(--acc)}
     <div class="ded" id="hstrow" style="margin-top:6px"><label class="hchk"><input type="checkbox" id="h_chk"><span id="hstlbl">HST</span></label><span id="hst" class="nt"></span></div>
     <div class="tot"><span>Invoice Total</span><span id="itot"></span></div>
     <div id="sabox">
-      <h3 class="sec">Estimated Tax</h3>
+      <h3 class="sec">Taxes</h3>
       <div class="f" id="othWrap"><label>Estimated Yearly Income<span class="cur"><input id="p_oth2" data-k="pay.oth" data-c="1" type="text" inputmode="numeric" autocomplete="off"></span></label></div>
       <div id="sa"></div>
+      <p class="mute" style="font-size:14px;margin:8px 0 0">Taxes are estimates. Actual amounts may differ.</p>
     </div>
     </div>
     <div class="row sec" style="margin:0"><button class="pri" id="copy">Copy Breakdown</button><span class="mute" id="copied" style="align-self:center"></span></div>
@@ -205,7 +206,7 @@ const POS=[
  ['ld','Lead Dresser','Lead dresser','day',416,0,1],['sd','Set Dresser','Set dresser','day',386,0,1],['aa','Art Assistant','Art assistant','day',298,0,1],
  ['loc','Location Scout / Manager','Locations','day',774],['aloc','Assistant Locations','Assistant locations','day',477],
  ['sty','Stylist','Stylist','day',774],['sty2','Assistant Stylist','Assistant stylist','day',536]];
-const R0={pos:'key',basis:'hour',day:732.9,fot:'0',fafter:14,fotr:25,fpen:25,fta:8,rate:64.57,guar:10,inc:'0.5',round:'up',ot:'1.5, 1.5, 2, 2, 3',d6b:1.5,d6:'2, 2, 3',d7b:2,d7:'3',hol:2,cap:3,mps:6,grace:10,mp1:2,mp2:3,ta:10,tamode:'prev',tam:3,wt:0.5,vac:4,vacin:'in',auto:'1'};
+const R0={pos:'',basis:'hour',day:732.9,fot:'0',fafter:14,fotr:25,fpen:25,fta:8,rate:0,guar:10,inc:'0.5',round:'up',ot:'1.5, 1.5, 2, 2, 3',d6b:1.5,d6:'2, 2, 3',d7b:2,d7:'3',hol:2,cap:3,mps:6,grace:10,mp1:2,mp2:3,ta:10,tamode:'prev',tam:3,wt:0.5,vac:4,vacin:'in',auto:'1'};
 const T0={cpp:5.95,cppb:4.95,ympe:74600,ex:3500,cmax:4230.45,c2:4,yampe:85000,ei:1.63,mie:68900,fed:'58523@14, 117045@20.5, 181440@26, 258482@29, @33',bpa:16452,bpamin:14829,cea:1501,on:'53891@5.05, 107785@9.15, 150000@11.16, 220000@12.16, @13.16',obpa:12989,s1:5818,s2:7446,ored:300};
 const P0={dm:'pay',per:'52',ytd:0,oth:85000,hst:13,hston:'1'};
 const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
@@ -440,10 +441,10 @@ function update(){markNext();
     $('netsub').textContent='';
     const inc=S.ent==='inc';$('othWrap').hidden=inc;let sa;
     if(inc){const CR=0.112;sa=gross*CR;
-      $('sa').innerHTML=gross?`<div class="ded"><span>Federal Corporate Tax (9%)</span><span>${money(-gross*0.09)}</span></div><div class="ded"><span>Provincial Corporate Tax (2.2%)</span><span>${money(-gross*0.022)}</span></div><div class="tot"><span>Set Aside</span><span>${money(-sa)}</span></div><p class="mute">Effective tax rate: 11.2%. Personal tax comes later, on what you pay yourself.</p>`:'';
+      $('sa').innerHTML=gross?`<div class="ded"><span>Federal Corporate Tax (9%)</span><span>${money(-gross*0.09)}</span></div><div class="ded"><span>Provincial Corporate Tax (2.2%)</span><span>${money(-gross*0.022)}</span></div><div class="tot"><span>Set Aside</span><span>${money(-sa)}</span></div><p class="ye">Effective tax rate: 11.2%. Personal tax comes later, on what you pay yourself.</p>`:'';
     }else{
     const Y=Math.max(O,gross),yr=seCost(0,Y,t),sh=gross/Y,a={cpp:yr.cpp*sh},fT=yr.fed*sh,oT=yr.ont*sh,it=fT+oT,sa0=it+a.cpp;
-    const noCPP=a.cpp<0.005;$('sa').innerHTML=gross?`${noCPP?'':`<div class="ded"><span>CPP</span><span>${money(-a.cpp)}</span></div>`}<div class="ded"><span>Federal Income Tax</span><span>${money(-fT)}</span></div><div class="ded"><span>Provincial Income Tax</span><span>${money(-oT)}</span></div><div class="tot"><span>Set Aside</span><span>${money(-sa0)}</span></div><p class="mute">Effective tax rate: ${(sa0/gross*100).toFixed(1)}%. No EI on self-employed income.${noCPP?` CPP maxed out (yearly income over $${Math.round(t.yampe).toLocaleString("en-CA")}).`:''}</p>`:'';
+    const noCPP=a.cpp<0.005;$('sa').innerHTML=gross?`${noCPP?'':`<div class="ded"><span>CPP</span><span>${money(-a.cpp)}</span></div>`}<div class="ded"><span>Federal Income Tax</span><span>${money(-fT)}</span></div><div class="ded"><span>Provincial Income Tax</span><span>${money(-oT)}</span></div><div class="tot"><span>Set Aside</span><span>${money(-sa0)}</span></div><p class="ye">Effective tax rate: ${(sa0/gross*100).toFixed(1)}%. No EI on self-employed income.${noCPP?` CPP maxed out (yearly income over $${Math.round(t.yampe).toLocaleString("en-CA")}).`:''}</p>`:'';
     sa=sa0}
     tint();last={rows,items,gross,inv,hst,tot,sa};save();
     return;
@@ -474,7 +475,7 @@ function add(){const p=S.days[S.days.length-1];
   const today=new Date(),td=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
   S.days.push(p?nextDay(p,td):DEF());drawDays()}
 
-$('r_pos').innerHTML='<option value="custom">Custom</option><optgroup label="Hourly">'+POS.filter(p=>p[3]==='hour').map(p=>`<option value="${p[0]}">${p[1]} · $${p[4].toFixed(2)}/hr</option>`).join('')+'</optgroup><optgroup label="Daily Rate">'+POS.filter(p=>p[3]==='day').map(p=>`<option value="${p[0]}">${p[1]} · $${p[4].toLocaleString('en-CA')}/day</option>`).join('')+'</optgroup>';
+$('r_pos').innerHTML='<option value="" disabled>Select Position</option><option value="custom">Custom</option><optgroup label="Hourly">'+POS.filter(p=>p[3]==='hour').map(p=>`<option value="${p[0]}">${p[1]} · $${p[4].toFixed(2)}/hr</option>`).join('')+'</optgroup><optgroup label="Daily Rate">'+POS.filter(p=>p[3]==='day').map(p=>`<option value="${p[0]}">${p[1]} · $${p[4].toLocaleString('en-CA')}/day</option>`).join('')+'</optgroup>';
 $('r_pos').addEventListener('change',e=>{const p=POS.find(x=>x[0]===e.target.value);if(!p)return;Object.assign(S.rules,p[3]==='hour'?{basis:'hour',rate:p[4],guar:p[5]}:{basis:'day',day:p[4],fot:p[6]?'1':'0'})});
 const cust=()=>{const on=S.rules.pos==='custom';$('custom').style.display=on?'flex':'none';if(on&&document.activeElement!==$('c_rate')){$('c_unit').value=S.rules.basis;$('c_rate').value=S.rules.basis==='day'?S.rules.day:S.rules.rate}};
 $('c_rate').addEventListener('input',e=>{if(S.rules.basis==='day')S.rules.day=e.target.value;else S.rules.rate=e.target.value;update()});
@@ -537,7 +538,8 @@ document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k)retur
 document.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k||e.target.dataset.c)return;const[a,b]=k.split('.');S[a][b]=e.target.value;update()});
 $('add').onclick=add;
 for(const id of['m_ts','m_inv'])$(id).addEventListener('change',e=>{S.mode=e.target.value;update()});
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(copyText());$('copied').textContent='Copied'}catch(e){$('copied').textContent='Copy was blocked here'}};
+let cpT;const cpMsg=m=>{const c=$('copied');clearTimeout(cpT);c.style.transition='none';c.style.opacity='1';c.textContent=m;cpT=setTimeout(()=>{c.style.transition='opacity .8s';c.style.opacity='0';cpT=setTimeout(()=>{c.textContent=''},800)},5000)};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(copyText());cpMsg('Copied')}catch(e){cpMsg('Copy was blocked here')}};
 /* phones: Day by Day sits between the days and the summary */
 {const mq=matchMedia('(max-width:980px)'),dbd=$('dbd'),home=dbd.parentNode,next=dbd.nextSibling,spot=$('extras');
  const place=()=>{if(mq.matches){spot.after(dbd);dbd.classList.add('inl')}else{home.insertBefore(dbd,next);dbd.classList.remove('inl')}};place();mq.addEventListener('change',place)}
