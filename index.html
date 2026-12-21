@@ -345,11 +345,6 @@ header h1{-webkit-text-stroke:.045em currentColor;letter-spacing:.02em!important
 </div></aside>
 </div></main>
 
-<section class="band" id="dbd" style="padding-top:0" hidden><div class="wrap">
-  <h2>Day by Day</h2>
-  <div class="scroll"><table id="tbl"></table></div>
-</div></section>
-
 <div id="cal" class="cal" hidden></div>
 <div id="tp" class="tp" hidden><div class="cols"><div class="col" id="tp_h"></div><div class="col" id="tp_m"></div><div class="col" id="tp_a"></div></div><div class="ft"><button type="button" id="tp_clr">Clear</button></div></div>
 <script>
@@ -592,8 +587,6 @@ function update(){markNext();
   const diff=wsum-ysum,per={52:'week',26:'two weeks',12:'month'}[P]||'pay';
   const yI=money(I*P),bpaN=d.fed<0.005&&d.ont<0.005?` No income tax owing: ${yI} is within the basic personal amount and tax credits.`:d.fed<0.005?` No federal income tax owing: ${yI} is within the federal basic personal amount and tax credits.`:d.ont<0.005?` No provincial income tax owing: ${yI} is within the Ontario basic personal amount and tax credits.`:'';
   $('ye').innerHTML=!I?'':byPay?`Deductions calculated from estimated <b>${money(I*P)}</b> yearly income (${money(I)} × ${P} pay periods).${bpaN}`:`<b>Based on ${money(O)} of other income this year.</b> Payroll will likely hold back ${money(wsum)} on the cheque itself (this ${per} × ${P}), so the cheque may be about ${money(I-wsum)}. The ${money(Math.abs(diff))} difference ${diff>=0?'comes back as a refund':'is owed'} when you file.`;
-  $('dbd').hidden=rows.length<2;
-  $('tbl').innerHTML='<thead><tr><th>Date</th><th>Day</th><th>Hours</th><th>Base</th><th>Overtime</th><th>Penalties</th><th>Total</th></tr></thead><tbody>'+rows.map(x=>`<tr><td>${dmy(x.date)}</td><td>${dtn(x)}${x.kind!=='reg'?' · '+KIND[x.kind]:''}${x.hol?' · holiday':''}</td><td>${fx(x.hrs)}</td><td>${money(x.basePay)}</td><td>${money(x.otPay)}</td><td>${money(x.mpPay+x.taPay)}</td><td><b>${money(x.total)}</b></td></tr>`).join('')+'</tbody>';
   if(inv){
     const hon=S.hst!=='0',hst=hon?(gross-noH)*0.13:0,tot=gross+hst;$('h_chk').checked=hon;
     $('hstlbl').textContent='HST (13%)';$('hst').textContent=money(hst);$('itot').textContent=money(tot);
@@ -705,9 +698,6 @@ $('copy').onclick=()=>{const t=copyText(),nm=`breakdown${((S.qb&&S.qb.n)||'').tr
   const fin=r=>cp.then(c=>cpMsg(r==='ok'?'Saved '+nm+(c?' · also copied':''):r==='declined'?(c?'Copied · download cancelled':'Download cancelled'):(c?'Copied':'Download unavailable here')));
   if(DLS){DLS.save({filename:nm,data:t}).then(()=>fin('ok'),e=>fin(e&&e.code==='declined'?'declined':'na'));return}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);fin('ok')}catch(e){fin('na')}};
-/* phones: Day by Day sits between the days and the summary */
-{const mq=matchMedia('(max-width:980px)'),dbd=$('dbd'),home=dbd.parentNode,next=dbd.nextSibling,spot=$('extras');
- const place=()=>{if(mq.matches){spot.after(dbd);dbd.classList.add('inl')}else{home.insertBefore(dbd,next);dbd.classList.remove('inl')}};place();mq.addEventListener('change',place)}
 function exN(x){return Math.max(1,Math.floor(num(x.n))||1)}
 function drawExtras(){if(!S.extras||!S.extras.length)S.extras=[{d:'',a:''}];const X=S.extras;
   const hb=(on,attr,lbl)=>`<label class="xh">HST<select ${attr} aria-label="${lbl}"><option value="1"${on?' selected':''}>Yes</option><option value="0"${on?'':' selected'}>No</option></select></label>`;
