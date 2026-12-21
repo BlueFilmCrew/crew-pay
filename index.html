@@ -268,6 +268,12 @@ header h1{-webkit-text-stroke:.045em currentColor;letter-spacing:.02em!important
 .sumin{padding:18px 0}
 .sum{position:relative!important;top:auto!important}
 #copyrow{flex-direction:column;align-items:center;gap:6px;margin-bottom:0}
+.qbrow{display:flex;flex-direction:column;gap:8px;margin-top:12px}.qbf{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:10px}.qbf input{width:100%}#qbmsg{font-size:14px;min-height:1em}
+/* export still */
+#fExp .qbrow{margin-top:0}#fExp #qbdl,#fExp #copy{width:100%}
+#fExp #copyrow{margin-top:10px}#fExp .qbrow[hidden]+#copyrow{margin-top:0}
+#qbmsg:empty,#copied:empty{display:none}
+#fExp>h3{margin:0 0 10px}
 </style>
 </head>
 <body>
@@ -335,7 +341,7 @@ header h1{-webkit-text-stroke:.045em currentColor;letter-spacing:.02em!important
       <p class="mute" style="font-size:13px;margin:8px 0 0">Taxes are estimates. Actual amounts may differ.</p>
     </div>
   </div>
-  <div class="row" id="copyrow"><button class="pri" id="copy">Copy Breakdown</button><span class="mute" id="copied" style="align-self:center"></span></div>
+  <div class="panel" id="fExp"><h3>Downloads</h3><div class="qbrow" id="qbrow" hidden><div class="qbf"><label>Customer<input id="qb_c" type="text" placeholder="Production company" autocomplete="off"></label><label>Invoice #<input id="qb_n" type="text" placeholder="1001" autocomplete="off"></label></div><button type="button" class="pri" id="qbdl">QuickBooks (.csv)</button><span class="mute" id="qbmsg"></span></div><div class="row" id="copyrow"><button class="pri" id="copy">Breakdown (.txt)</button><span class="mute" id="copied" style="align-self:center"></span></div></div>
 </div></aside>
 </div></main>
 
@@ -568,7 +574,7 @@ function update(){markNext();
     items.push([`At ${fx(+k)}×`,h*u,parts.join(' + ')+` × ${money(u)}`,0,(b.mp+b.ta)*u])})}
   const EX=(S.extras||[]).map(x=>{const n=exN(x);return[(x.d.trim()||'Extra')+(n>1?` (${n} days)`:''),num(x.a)*n,x.h!=='0']}).filter(([,v])=>v);const ext=EX.reduce((a,[,v])=>a+v,0),noH=EX.reduce((a,[,v,h])=>a+(h?0:v),0);gross+=ext;EX.forEach(([l,v])=>items.push([esc(l),v,'',0]));$('extras').classList.toggle('ts',S.mode!=='inv');
   $('gross').innerHTML=items.map(([l,v,s,p,pv])=>{pv=p?v:(pv||0);return `<div class="bar"><span>${l}${s?` <em>${s}</em>`:''}</span><b>${money(v)}</b><i><span style="width:${gross?(v-pv)/gross*100:0}%"></span><span class="r" style="width:${gross?pv/gross*100:0}%"></span></i></div>`}).join('');
-  const inv=S.mode==='inv',O=num(S.pay.oth);$('m_ts').checked=!inv;$('m_inv').checked=inv;$('tsOnly').hidden=inv;$('entWrap').hidden=!inv;$('e_inc').checked=S.ent==='inc';$('e_sole').checked=S.ent!=='inc';$('invOnly').hidden=!inv;$('invOnly1').hidden=!inv;
+  const inv=S.mode==='inv',O=num(S.pay.oth);$('m_ts').checked=!inv;$('m_inv').checked=inv;$('tsOnly').hidden=inv;$('entWrap').hidden=!inv;$('e_inc').checked=S.ent==='inc';$('e_sole').checked=S.ent!=='inc';$('invOnly').hidden=!inv;$('qbrow').hidden=!inv;for(const[k,id]of[['c','qb_c'],['n','qb_n']])if(document.activeElement!==$(id))$(id).value=(S.qb&&S.qb[k])||'';$('invOnly1').hidden=!inv;
   const ps=POS.find(p=>p[0]===r.pos)||POS[0];
 
   $('gwlbl').textContent=inv?'Earnings':'Gross Pay';
@@ -607,7 +613,7 @@ function update(){markNext();
   tint();last={rows,items,gross,I,dl,net,O};
   save();
 }
-function copyText(){const L=[];{const jp=POS.find(x=>x[0]===S.rules.pos);if(jp){L.push(jp[1]);L.push('')}}if(last.inv){const r=S.rules,rate=num(r.rate),hl=h=>`${fx(+h.toFixed(2))} hr${h===1?'':'s'}`;let all=0;
+function copyText(){const L=[];if(S.mode==='inv'){const c=((S.qb&&S.qb.c)||'').trim(),n=((S.qb&&S.qb.n)||'').trim();if(c)L.push('Customer: '+c);if(n)L.push('Invoice #: '+n);if(c||n)L.push('')}{const jp=POS.find(x=>x[0]===S.rules.pos);if(jp){L.push(jp[1]);L.push('')}}if(last.inv){const r=S.rules,rate=num(r.rate),hl=h=>`${fx(+h.toFixed(2))} hr${h===1?'':'s'}`;let all=0;
     last.rows.forEach(x=>{L.push(dmy(x.date)+' - '+dtn(x));
       if(x.bk){let ph=0;Object.keys(x.bk).sort((a,b)=>a-b).forEach(k=>{const b=x.bk[k],h=b.base+b.ot+b.mp+b.ta+b.tr;if(!h)return;ph+=k*h;L.push(`${hl(h)} @ ${fx(+k)}x`)});all+=ph;if(last.rows.length===1)L.push(`Total Pay Hrs - ${fx(+ph.toFixed(2))}`)}
       else{L.push(`Day Rate: ${money(x.basePay)}`);if(x.otPay)L.push(`Overtime: ${money(x.otPay)}`);if(x.mpPay)L.push(`MP: ${money(x.mpPay)}`);if(x.taPay)L.push(`Turnaround: ${money(x.taPay)}`)}
@@ -639,7 +645,7 @@ function start(data){
   S=data&&data.days?data:saved&&saved.days?saved:{days:[DEF()],rules:clone(R0),tax:clone(T0),pay:clone(P0)};
   S.days=[DEF()];S.sample=0;
   S.v=2;
-  S.rules={...R0};S.tax=clone(T0);S.pay={...P0,...S.pay,oth:85000};S.mode='inv';S.clock=S.clock||'24';S.ent='sole';S.hst='1';S.extras=[{d:'',a:''}];
+  S.rules={...R0};S.tax=clone(T0);S.pay={...P0,...S.pay,oth:85000};S.mode='inv';S.clock=S.clock||'24';S.ent='sole';S.hst='1';S.extras=[{d:'',a:''}];S.qb={c:'',n:''};
   setInputs();drawDays();if(typeof drawExtras==='function')drawExtras();
   window.claude?.hot?.snapshot?.(()=>S);
 }
@@ -651,12 +657,12 @@ $('days').addEventListener('change',e=>{if(e.target.dataset.f){const c=e.target.
 let tp=null;
 const tpClose=()=>{$('tp').hidden=true;tp=null};
 function tpDraw(){const v=S.days[tp.i][tp.f],m=/^(\d+):(\d+)/.exec(v||''),H=m?+m[1]:null,M=m?+m[2]:null,h=H;
-  const b=(k,val,txt,on)=>`<button type="button" data-p="${k}" data-v="${val}"${on?' class="on"':''}>${txt}</button>`;
+  const b=(k,val,txt,on)=>`<button type="button" data-p="${k}" data-v="${val}"${on?(tp['p'+k]?' class="on tnow"':' class="tnow"'):''}>${txt}</button>`;
   const c12=S.clock==='12';$('tp_h').innerHTML=c12?[...Array(12)].map((_,k)=>b('h',k+1,String(k+1).padStart(2,'0'),H!=null&&(H%12||12)===k+1)).join(''):[...Array(24)].map((_,k)=>b('h',k,String(k).padStart(2,'0'),h===k)).join('');
   $('tp_a').hidden=!c12;$('tp_a').innerHTML=b('a','AM','AM',H!=null&&H<12)+b('a','PM','PM',H!=null&&H>=12);$('tp').style.width=c12?'220px':'168px';
   $('tp_m').innerHTML=[...Array(12)].map((_,k)=>b('m',k*5,String(k*5).padStart(2,'0'),M===k*5)).join('');
   $('tp_clr').hidden=!tp.opt;$('tp').querySelector('.ft').hidden=!tp.opt;
-  for(const c of['tp_h','tp_m']){const on=$(c).querySelector('.on');$(c).scrollTop=on?on.offsetTop-4:0}}
+  for(const c of['tp_h','tp_m']){const on=$(c).querySelector('.tnow');$(c).scrollTop=on?on.offsetTop-4:0}}
 function tpOpen(btn){const c=btn.closest('.day');tp={i:+c.dataset.i,f:btn.dataset.tf,opt:btn.dataset.opt==='1',btn};const el=$('tp');el.hidden=false;tpDraw();
   const r=btn.getBoundingClientRect(),w=el.offsetWidth;el.style.top=(r.bottom+scrollY+4)+'px';el.style.left=Math.max(8,Math.min(r.left+scrollX,scrollX+document.documentElement.clientWidth-w-8))+'px'}
 $('tp').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!tp)return;
@@ -668,7 +674,7 @@ $('tp').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!
     tp['p'+t.dataset.p]=1;
     S.days[tp.i][tp.f]=String(H).padStart(2,'0')+':'+String(M).padStart(2,'0')}
   tp.btn.firstChild.textContent=tfmt(S.days[tp.i][tp.f])||'--:--';S.sample=0;$('samplenote').hidden=true;
-  const keep=[$('tp_h').scrollTop,$('tp_m').scrollTop];tpDraw();$('tp_h').scrollTop=keep[0];$('tp_m').scrollTop=keep[1];update();if(tp&&tp.ph&&tp.pm)tpClose()});
+  const keep=[$('tp_h').scrollTop,$('tp_m').scrollTop];tpDraw();$('tp_h').scrollTop=keep[0];$('tp_m').scrollTop=keep[1];update();if(tp&&tp.ph&&tp.pm&&(S.clock!=='12'||tp.pa))tpClose()});
 document.addEventListener('pointerdown',e=>{if(tp&&!e.target.closest('#tp')&&!e.target.closest('.tbtn'))tpClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tp)tpClose()});
 $('h_chk').addEventListener('change',e=>{S.hst=e.target.checked?'1':'0';update()});
@@ -694,7 +700,11 @@ document.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k||e.targe
 $('days').addEventListener('click',e=>{if(e.target.id==='add')add()});
 for(const id of['m_ts','m_inv'])$(id).addEventListener('change',e=>{S.mode=e.target.value;update()});
 let cpT;const cpMsg=m=>{const c=$('copied');clearTimeout(cpT);c.style.transition='none';c.style.opacity='1';c.textContent=m;cpT=setTimeout(()=>{c.style.transition='opacity .8s';c.style.opacity='0';cpT=setTimeout(()=>{c.textContent=''},800)},5000)};
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(copyText());cpMsg('Copied')}catch(e){cpMsg('Copy was blocked here')}};
+$('copy').onclick=()=>{const t=copyText(),nm=`breakdown${((S.qb&&S.qb.n)||'').trim()?'-'+S.qb.n.trim().replace(/[^\w-]+/g,'_'):''}.txt`;
+  const cp=navigator.clipboard?navigator.clipboard.writeText(t).then(()=>1,()=>0):Promise.resolve(0);
+  const fin=r=>cp.then(c=>cpMsg(r==='ok'?'Saved '+nm+(c?' · also copied':''):r==='declined'?(c?'Copied · download cancelled':'Download cancelled'):(c?'Copied':'Download unavailable here')));
+  if(DLS){DLS.save({filename:nm,data:t}).then(()=>fin('ok'),e=>fin(e&&e.code==='declined'?'declined':'na'));return}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);fin('ok')}catch(e){fin('na')}};
 /* phones: Day by Day sits between the days and the summary */
 {const mq=matchMedia('(max-width:980px)'),dbd=$('dbd'),home=dbd.parentNode,next=dbd.nextSibling,spot=$('extras');
  const place=()=>{if(mq.matches){spot.after(dbd);dbd.classList.add('inl')}else{home.insertBefore(dbd,next);dbd.classList.remove('inl')}};place();mq.addEventListener('change',place)}
@@ -706,6 +716,24 @@ function drawExtras(){if(!S.extras||!S.extras.length)S.extras=[{d:'',a:''}];cons
 $('extras').addEventListener('input',e=>{const t=e.target,v=t.type==='checkbox'?(t.checked?'1':'0'):t.value;const j=t.dataset.x;if(j==null)return;S.extras[+j][t.dataset.xf]=v;update()});
 $('extras').addEventListener('change',e=>{const t=e.target;if(t.type!=='checkbox')return;const v=t.checked?'1':'0';if(t.dataset.x!=null)S.extras[+t.dataset.x][t.dataset.xf]=v;update()});
 $('extras').addEventListener('click',e=>{if(e.target.id==='addxl'){S.extras.push({d:'',a:''});drawExtras();return}const r=e.target.closest('[data-xr]');if(r){S.extras.splice(+r.dataset.xr,1);drawExtras()}});
+function qbCSV(){const r=S.rules,rate=num(r.rate),q=v=>{v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v},f2=n=>(Math.round(n*100)/100).toFixed(2),
+  hon=S.hst!=='0',TX=hon?'HST ON':'Exempt',EXM='Exempt',now=new Date(),pad=n=>String(n).padStart(2,'0'),dd=d=>pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear(),
+  due=new Date(now.getTime()+30*864e5),cus=(S.qb&&S.qb.c||'').trim(),no=(S.qb&&S.qb.n||'').trim(),jp=POS.find(x=>x[0]===r.pos),pos=jp?jp[1]:'',R=[];
+  const add=(item,desc,qty,rt,tax)=>{rt=Math.round(rt*100)/100;R.push([no,cus,dd(now),dd(due),item,desc,f2(qty).replace(/\.00$/,''),f2(rt),f2(qty*rt),tax])};
+  last.rows.forEach(x=>{const lab=dmy(x.date)+' - '+dtn(x)+(pos?' - '+pos:'');
+    if(x.bk)Object.keys(x.bk).sort((a,b)=>a-b).forEach(k=>{const b=x.bk[k],h=b.base+b.ot+b.mp+b.ta+b.tr;if(h)add('Labour',`${lab} - ${fx(+h.toFixed(2))} hrs @ ${fx(+k)}x`,h,rate*k,TX)});
+    else{add('Labour',lab+' - Day Rate',1,x.basePay,TX);if(x.otPay)add('Labour',lab+' - Overtime',1,x.otPay,TX);if(x.mpPay)add('Labour',lab+' - Meal Penalty',1,x.mpPay,TX);if(x.taPay)add('Labour',lab+' - Turnaround',1,x.taPay,TX)}});
+  (S.extras||[]).filter(x=>num(x.a)).forEach(x=>{const d=x.d.trim()||'Extra',n=exN(x);if(hon&&x.h==='0')add('Disbursements',d,n,num(x.a),EXM);else add('Extras',d,n,num(x.a),TX)});
+  return [['Invoice No','Customer','Invoice Date','Due Date','Product/Service','Description','Quantity','Rate','Amount','Tax Code'],...R].map(row=>row.map(q).join(',')).join('\r\n')}
+$('qb_c').addEventListener('input',e=>{S.qb=S.qb||{};S.qb.c=e.target.value;save()});
+$('qb_n').addEventListener('input',e=>{S.qb=S.qb||{};S.qb.n=e.target.value;save()});
+$('qbdl').onclick=()=>{const m=$('qbmsg');if(!last.rows.length&&!(S.extras||[]).some(x=>num(x.a))){m.textContent='Nothing to export yet.';return}
+  if(!(S.qb&&(S.qb.c||'').trim())){m.textContent='Add the customer first.';$('qb_c').focus();return}if(!(S.qb.n||'').trim()){m.textContent='Add the invoice number first.';$('qb_n').focus();return}
+  const csv='\ufeff'+qbCSV(),nm=`quickbooks-${((S.qb.n||'').trim()||'invoice').replace(/[^\w-]+/g,'_')}.csv`,
+    ok=()=>{m.textContent='Downloaded. In QuickBooks: Settings → Import data → Invoices.';clearTimeout(m._t);m._t=setTimeout(()=>m.textContent='',8000)};
+  if(DLS){DLS.save({filename:nm,data:csv}).then(ok,err=>{m.textContent=err&&err.code==='declined'?'Download cancelled.':'Download isn’t available here.'});return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);ok()};
+let DLS=null;if(window.claude&&typeof window.claude.use==='function')window.claude.use('downloads').then(d=>{DLS=d},()=>{});
 const h=window.claude?.hot;h?.ready?h.ready(start):start(h?.data??null);
 }
 </script>
