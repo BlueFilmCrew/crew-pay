@@ -110,8 +110,8 @@ a{color:var(--acc)}
 .sum .panel .sec{border-top:1.5px dashed color-mix(in srgb,var(--ink) 30%,transparent);margin-top:26px!important;padding-top:22px}
 .pos{color:light-dark(#1a7f37,#4ac26b)!important}.hero .pos{color:#4ac26b!important}.hero .neg{color:#ff6b6b!important}.neg{color:light-dark(#c62828,#ff6b6b)!important}
 .hchk{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;cursor:pointer;color:inherit!important;font-size:inherit!important}.hchk input{width:18px;height:18px;min-height:0;margin:0;flex:none;accent-color:var(--acc);align-self:center}.hchk span{line-height:1;display:block;transform:translateY(2px)}
-.exl{display:grid;grid-template-columns:minmax(0,1fr) 100px 90px auto;gap:8px;align-items:center;margin-bottom:8px}.exl .cur input{width:100%}.qty{position:relative;display:block}.qty::after{content:"days";position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none;font-size:16px}.qty input{width:100%;padding-right:48px}.exl button{min-height:44px;padding:0 12px;color:var(--mute)}
-@media(max-width:520px){.exl{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.exl button{padding:0}.exl>input[type=text]{grid-column:1/-1}}
+.exl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px 10px;align-items:end;padding:0 0 12px;margin-bottom:12px;border-bottom:1px dashed var(--line)}.exl .xd{grid-column:1/3}.exl>button{justify-self:end;min-height:44px;width:44px;padding:0;color:var(--mute)}.exl .cur input,.exl input{width:100%}
+.xh{width:96px}.xh select{width:100%}#extras.ts .xh{display:none}
 #sabox .f{margin:8px 0 8px}
 /* handwritten everywhere */
 *,*::before,*::after,input,select,button,textarea{font-family:Kalam,"Marker Felt",cursive!important}
@@ -411,7 +411,7 @@ function update(){markNext();
   if(!flat){items.length=0;Object.keys(bk).sort((a,b)=>a-b).forEach(k=>{const b=bk[k],u=k*rate,h=b.base+b.ot+b.mp+b.ta+b.tr,parts=[];
     if(b.base)parts.push(`${fx(b.base)} hrs base`);if(b.ot)parts.push(`${fx(b.ot)} hrs OT`);if(b.mp)parts.push(`<span class="pt">${fx(b.mp)} hr MP</span>`);if(b.ta)parts.push(`<span class="pt">${fx(b.ta)} hr TA</span>`);
     items.push([`At ${fx(+k)}×`,h*u,parts.join(' + ')+` × ${money(u)}`,0,(b.mp+b.ta)*u])})}
-  const EX=(S.extras||[]).map(x=>{const n=exN(x);return[(x.d.trim()||'Extra')+(n>1?` (${n} days)`:''),num(x.a)*n]}).filter(([,v])=>v);const ext=EX.reduce((a,[,v])=>a+v,0);gross+=ext;EX.forEach(([l,v])=>items.push([esc(l),v,'',0]));
+  const EX=(S.extras||[]).map(x=>{const n=exN(x);return[(x.d.trim()||'Extra')+(n>1?` (${n} days)`:''),num(x.a)*n,x.h!=='0']}).filter(([,v])=>v);const ext=EX.reduce((a,[,v])=>a+v,0),noH=EX.reduce((a,[,v,h])=>a+(h?0:v),0);gross+=ext;EX.forEach(([l,v])=>items.push([esc(l),v,'',0]));$('extras').classList.toggle('ts',S.mode!=='inv');
   $('gross').innerHTML=items.map(([l,v,s,p,pv])=>{pv=p?v:(pv||0);return `<div class="bar"><span>${l}${s?` <em>${s}</em>`:''}</span><b>${money(v)}</b><i><span style="width:${gross?(v-pv)/gross*100:0}%"></span><span class="r" style="width:${gross?pv/gross*100:0}%"></span></i></div>`}).join('');
   const inv=S.mode==='inv',O=num(S.pay.oth);$('m_ts').checked=!inv;$('m_inv').checked=inv;$('tsOnly').hidden=inv;$('entWrap').hidden=!inv;$('e_inc').checked=S.ent==='inc';$('e_sole').checked=S.ent!=='inc';$('invOnly').hidden=!inv;
   const ps=POS.find(p=>p[0]===r.pos)||POS[0];
@@ -434,7 +434,7 @@ function update(){markNext();
   $('dbd').hidden=rows.length<2;
   $('tbl').innerHTML='<thead><tr><th>Date</th><th>Day</th><th>Hours</th><th>Base</th><th>Overtime</th><th>Penalties</th><th>Total</th></tr></thead><tbody>'+rows.map(x=>`<tr><td>${dmy(x.date)}</td><td>${dtn(x)}${x.kind!=='reg'?' · '+KIND[x.kind]:''}${x.hol?' · holiday':''}</td><td>${fx(x.hrs)}</td><td>${money(x.basePay)}</td><td>${money(x.otPay)}</td><td>${money(x.mpPay+x.taPay)}</td><td><b>${money(x.total)}</b></td></tr>`).join('')+'</tbody>';
   if(inv){
-    const hon=S.hst!=='0',hst=hon?gross*0.13:0,tot=gross+hst;$('h_chk').checked=hon;
+    const hon=S.hst!=='0',hst=hon?(gross-noH)*0.13:0,tot=gross+hst;$('h_chk').checked=hon;
     $('hstlbl').textContent='HST (13%)';$('hst').textContent=money(hst);$('itot').textContent=money(tot);
     $('herolbl').textContent='Invoice Total';$('net').textContent=money(tot);
     $('netsub').textContent='';
@@ -458,7 +458,7 @@ function copyText(){const L=[];if(last.inv){const r=S.rules,rate=num(r.rate),hl=
       else{L.push(`Day Rate: ${money(x.basePay)}`);if(x.otPay)L.push(`Overtime: ${money(x.otPay)}`);if(x.mpPay)L.push(`MP: ${money(x.mpPay)}`);if(x.taPay)L.push(`Turnaround: ${money(x.taPay)}`)}
       L.push('')});
     if(last.rows.length>1&&all)L.push(`Total Pay Hrs - ${fx(+all.toFixed(2))}`,'');
-    {const EX=(S.extras||[]).filter(x=>num(x.a));if(EX.length){L.push('Extras');EX.forEach(x=>{const n=exN(x);L.push(`${x.d.trim()||'Extra'}: ${n>1?money(num(x.a))+'/day × '+n+' = ':''}${money(num(x.a)*n)}`)});L.push('')}}
+    {const fmt=x=>{const n=exN(x);return `${x.d.trim()||'Extra'}: ${n>1?money(num(x.a))+'/day × '+n+' = ':''}${money(num(x.a)*n)}`};const A=(S.extras||[]).filter(x=>num(x.a)),hon=S.hst!=='0',EX=A.filter(x=>!hon||x.h!=='0'),DB=A.filter(x=>hon&&x.h==='0');if(EX.length){L.push('Extras');EX.forEach(x=>L.push(fmt(x)));L.push('')}if(DB.length){L.push('Disbursements (no HST)');DB.forEach(x=>L.push(fmt(x)));L.push('')}}
     if(r.basis!=='day')L.push(`Rate: ${money(rate)}/hr`);
     L.push(`Earnings: ${money(last.gross)}`,...(last.hst?[`HST: ${money(last.hst)}`]:[]),`Invoice Total: ${money(last.tot)}`);return L.join('\n')}
   {const rate=num(S.rules.rate),hl=h=>`${fx(+h.toFixed(2))} hr${h===1?'':'s'}`;
@@ -490,6 +490,7 @@ function start(data){
 }
 $('days').addEventListener('input',e=>{const c=e.target.closest('.day');if(c&&e.target.dataset.f==='date'){const sh=$('dshow'+c.dataset.i);if(sh)sh.innerHTML=dlong(e.target.value)}if(!c||!e.target.dataset.f)return;S.days[+c.dataset.i][e.target.dataset.f]=e.target.value;S.sample=0;$('samplenote').hidden=true;update()});
 $('days').addEventListener('change',e=>{if(e.target.dataset.f){const c=e.target.closest('.day'),i=+c.dataset.i;S.days[i][e.target.dataset.f]=e.target.value;
+  if(e.target.dataset.f==='tin'){S.days[i].tout=e.target.value;const o=$('d'+i+'_tout');if(o)o.value=e.target.value}
   if(e.target.dataset.f==='m2'){const v=e.target.value;if(v==='taken'){const d=S.days[i],l=hm(d.lunch);if(l!=null){const t=(l+num(d.llen)+360)%1440,v2=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');d.m2s=v2;const b=$('d'+i+'_m2s');if(b)b.querySelector('span').textContent=tfmt(v2)}}$('m2c'+i).hidden=v!=='taken';$('m2l'+i).hidden=v!=='taken';$('m2row'+i).style.gridTemplateColumns=`repeat(${v==='taken'?3:1},minmax(0,1fr))`}
   update()}});
 let tp=null;
@@ -542,8 +543,11 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(copyText());
  const place=()=>{if(mq.matches){spot.after(dbd);dbd.classList.add('inl')}else{home.insertBefore(dbd,next);dbd.classList.remove('inl')}};place();mq.addEventListener('change',place)}
 function exN(x){return Math.max(1,Math.floor(num(x.n))||1)}
 function drawExtras(){if(!S.extras||!S.extras.length)S.extras=[{d:'',a:''}];const X=S.extras;
-  $('extras').innerHTML=X.length?`<div class="day"><div class="dh"><span class="n">Extras</span></div>`+X.map((x,j)=>`<div class="exl"><input type="text" data-x="${j}" data-xf="d" placeholder="Kit rental, mileage, parking…" value="${esc(x.d)}" aria-label="Extra ${j+1} description"><span class="cur"><input type="number" step="0.01" inputmode="decimal" data-x="${j}" data-xf="a" placeholder="0.00" value="${esc(x.a)}" aria-label="Extra ${j+1} amount"></span><span class="qty"><input type="number" min="1" step="1" inputmode="numeric" data-x="${j}" data-xf="n" placeholder="1" value="${esc(x.n??'1')}" aria-label="Extra ${j+1} number of days"></span><button type="button" data-xr="${j}" aria-label="Remove extra ${j+1}">✕</button></div>`).join('')+`<div class="row" style="margin:6px 0 0"><button type="button" id="addxl">Add Line</button></div></div>`:'';update()}
-$('extras').addEventListener('input',e=>{const j=e.target.dataset.x;if(j==null)return;S.extras[+j][e.target.dataset.xf]=e.target.value;update()});
+  const hb=(on,attr,lbl)=>`<label class="xh">HST<select ${attr} aria-label="${lbl}"><option value="1"${on?' selected':''}>Yes</option><option value="0"${on?'':' selected'}>No</option></select></label>`;
+  $('extras').innerHTML=`<div class="day"><div class="dh"><span class="n">Extras</span></div>`
+  +X.map((x,j)=>`<div class="exl"><label class="xd">Description<input type="text" data-x="${j}" data-xf="d" placeholder="Kit rental, parking…" value="${esc(x.d)}"></label><button type="button" data-xr="${j}" aria-label="Remove extra ${j+1}">✕</button><label>Amount<span class="cur"><input type="number" step="0.01" inputmode="decimal" data-x="${j}" data-xf="a" placeholder="0.00" value="${esc(x.a)}"></span></label><label>Days<input type="number" min="1" step="1" inputmode="numeric" data-x="${j}" data-xf="n" placeholder="1" value="${esc(x.n??'1')}"></label>${hb(x.h!=='0',`data-x="${j}" data-xf="h"`,`Charge HST on extra ${j+1}`)}</div>`).join('')+`<div class="row" style="margin:6px 0 0"><button type="button" id="addxl">Add Line</button></div></div>`;update()}
+$('extras').addEventListener('input',e=>{const t=e.target,v=t.type==='checkbox'?(t.checked?'1':'0'):t.value;const j=t.dataset.x;if(j==null)return;S.extras[+j][t.dataset.xf]=v;update()});
+$('extras').addEventListener('change',e=>{const t=e.target;if(t.type!=='checkbox')return;const v=t.checked?'1':'0';if(t.dataset.x!=null)S.extras[+t.dataset.x][t.dataset.xf]=v;update()});
 $('extras').addEventListener('click',e=>{if(e.target.id==='addxl'){S.extras.push({d:'',a:''});drawExtras();return}const r=e.target.closest('[data-xr]');if(r){S.extras.splice(+r.dataset.xr,1);drawExtras()}});
 const h=window.claude?.hot;h?.ready?h.ready(start):start(h?.data??null);
 }
