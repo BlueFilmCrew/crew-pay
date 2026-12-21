@@ -43,7 +43,7 @@ header p{color:#b9bcc0;margin:8px 0 0;max-width:70ch}
 .tp{position:absolute;z-index:50;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px rgb(0 0 0/.18);padding:6px;width:168px}
 .seg.pill{margin:0;border-radius:999px;border-width:1px;border-color:var(--line);background:var(--bg)}.seg.pill span{padding:10px 16px;min-height:44px;font-size:16px;font-weight:600}.seg.pill input:checked+span{background:var(--ink);color:var(--bg)}
 .tp .cols{display:flex;gap:4px}
-.tp .col{flex:1;max-height:228px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;overscroll-behavior:contain}
+.tp .col{flex:1;max-height:228px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;overscroll-behavior:contain;scrollbar-width:none}.tp .col::-webkit-scrollbar{display:none}
 .tp .col button{border:0;background:none;min-height:36px;padding:4px;font-weight:500;border-radius:6px;font-variant-numeric:tabular-nums}
 .tp .col button:hover{background:var(--soft)}.tp .col button.on{background:var(--acc);color:#fff}
 .tp .ft{display:flex;justify-content:space-between;gap:6px;margin-top:6px;border-top:1px solid var(--line);padding-top:6px}
@@ -345,7 +345,7 @@ header h1{-webkit-text-stroke:.045em currentColor;letter-spacing:.02em!important
 </div></section>
 
 <div id="cal" class="cal" hidden></div>
-<div id="tp" class="tp" hidden><div class="cols"><div class="col" id="tp_h"></div><div class="col" id="tp_m"></div><div class="col" id="tp_a"></div></div><div class="ft"><button type="button" id="tp_clr">Clear</button><button type="button" id="tp_ok" class="pri" style="margin-left:auto">Done</button></div></div>
+<div id="tp" class="tp" hidden><div class="cols"><div class="col" id="tp_h"></div><div class="col" id="tp_m"></div><div class="col" id="tp_a"></div></div><div class="ft"><button type="button" id="tp_clr">Clear</button></div></div>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -655,19 +655,20 @@ function tpDraw(){const v=S.days[tp.i][tp.f],m=/^(\d+):(\d+)/.exec(v||''),H=m?+m
   const c12=S.clock==='12';$('tp_h').innerHTML=c12?[...Array(12)].map((_,k)=>b('h',k+1,String(k+1).padStart(2,'0'),H!=null&&(H%12||12)===k+1)).join(''):[...Array(24)].map((_,k)=>b('h',k,String(k).padStart(2,'0'),h===k)).join('');
   $('tp_a').hidden=!c12;$('tp_a').innerHTML=b('a','AM','AM',H!=null&&H<12)+b('a','PM','PM',H!=null&&H>=12);$('tp').style.width=c12?'220px':'168px';
   $('tp_m').innerHTML=[...Array(12)].map((_,k)=>b('m',k*5,String(k*5).padStart(2,'0'),M===k*5)).join('');
-  $('tp_clr').hidden=!tp.opt;
+  $('tp_clr').hidden=!tp.opt;$('tp').querySelector('.ft').hidden=!tp.opt;
   for(const c of['tp_h','tp_m']){const on=$(c).querySelector('.on');$(c).scrollTop=on?on.offsetTop-4:0}}
 function tpOpen(btn){const c=btn.closest('.day');tp={i:+c.dataset.i,f:btn.dataset.tf,opt:btn.dataset.opt==='1',btn};const el=$('tp');el.hidden=false;tpDraw();
   const r=btn.getBoundingClientRect(),w=el.offsetWidth;el.style.top=(r.bottom+scrollY+4)+'px';el.style.left=Math.max(8,Math.min(r.left+scrollX,scrollX+document.documentElement.clientWidth-w-8))+'px'}
 $('tp').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!tp)return;
-  if(t.id==='tp_clr'){S.days[tp.i][tp.f]='';}
+  if(t.id==='tp_clr'){S.days[tp.i][tp.f]='';tp.ph=tp.pm=1;}
   else if(t.id==='tp_ok'){tpClose();return}
   else{const v=S.days[tp.i][tp.f],m=/^(\d+):(\d+)/.exec(v||'');let H=m?+m[1]:7,M=m?+m[2]:0;
     if(S.clock==='12'){let h=H%12||12,ap=H>=12?'PM':'AM';if(t.dataset.p==="h")h=+t.dataset.v;if(t.dataset.p==="a")ap=t.dataset.v;H=(h%12)+(ap==='PM'?12:0)}else if(t.dataset.p==="h")H=+t.dataset.v;
     if(t.dataset.p==="m")M=+t.dataset.v;
+    tp['p'+t.dataset.p]=1;
     S.days[tp.i][tp.f]=String(H).padStart(2,'0')+':'+String(M).padStart(2,'0')}
   tp.btn.firstChild.textContent=tfmt(S.days[tp.i][tp.f])||'--:--';S.sample=0;$('samplenote').hidden=true;
-  const keep=[$('tp_h').scrollTop,$('tp_m').scrollTop];tpDraw();$('tp_h').scrollTop=keep[0];$('tp_m').scrollTop=keep[1];update()});
+  const keep=[$('tp_h').scrollTop,$('tp_m').scrollTop];tpDraw();$('tp_h').scrollTop=keep[0];$('tp_m').scrollTop=keep[1];update();if(tp&&tp.ph&&tp.pm)tpClose()});
 document.addEventListener('pointerdown',e=>{if(tp&&!e.target.closest('#tp')&&!e.target.closest('.tbtn'))tpClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tp)tpClose()});
 $('h_chk').addEventListener('change',e=>{S.hst=e.target.checked?'1':'0';update()});
