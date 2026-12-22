@@ -661,9 +661,9 @@ function cascade(i,src){const d=S.days[i],man=d.man||(d.man={}),c=hm(d.call);if(
   if(d.m2==='taken'){if(!man.m2s)set('m2s',hmS(base+360));let m=hm(d.m2s);if(m!=null){while(m<base)m+=1440;w=m+num(d.m2len)+60}}
   if(!man.wrap)set('wrap',hmS(w));
   if(!man.cwrap)set('cwrap',d.wrap);
-  /* wrap is never before camera wrap: a later camera wrap pushes wrap out; a wrap picked earlier pulls camera wrap back to match */
+  /* wrap is never before camera wrap: a later camera wrap pushes wrap out */
   const ab=v=>{let t=hm(v);if(t==null)return null;while(t<c)t+=1440;return t},cw=ab(d.cwrap),wa=ab(d.wrap);
-  if(cw!=null&&wa!=null&&cw>wa){if(src==='wrap'){man.cwrap=0;set('cwrap',d.wrap)}else set('wrap',d.cwrap)}}
+  if(cw!=null&&wa!=null&&cw>wa)set('wrap',d.cwrap)}
 let tp=null;
 const tpClose=()=>{$('tp').hidden=true;tp=null};
 function tpDraw(){const v=S.days[tp.i][tp.f],m=/^(\d+):(\d+)/.exec(v||''),H=m?+m[1]:null,M=m?+m[2]:null,h=H;
@@ -683,7 +683,7 @@ $('tp').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!
     if(t.dataset.p==="m")M=+t.dataset.v;
     tp['p'+t.dataset.p]=1;
     S.days[tp.i][tp.f]=String(H).padStart(2,'0')+':'+String(M).padStart(2,'0')}
-  if(['lunch','m2s','cwrap','wrap'].includes(tp.f)){const d=S.days[tp.i];(d.man||(d.man={}))[tp.f]=1}
+  if(['lunch','m2s','cwrap','wrap'].includes(tp.f)){const d=S.days[tp.i],mn=d.man||(d.man={});mn[tp.f]=1;if(tp.f==='wrap')mn.cwrap=1}
   if(t.id!=='tp_ok')cascade(tp.i,tp.f);
   tp.btn.firstChild.textContent=tfmt(S.days[tp.i][tp.f])||'--:--';S.sample=0;$('samplenote').hidden=true;
   const keep=[$('tp_h').scrollTop,$('tp_m').scrollTop];tpDraw();$('tp_h').scrollTop=keep[0];$('tp_m').scrollTop=keep[1];update();if(tp&&tp.ph&&tp.pm&&(S.clock!=='12'||tp.pa))tpClose()});
