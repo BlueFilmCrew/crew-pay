@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Crew Pay Calculator</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23f5c400'/%3E%3Cg fill='%23111'%3E%3Crect x='2' y='3' width='3' height='4' rx='.8'/%3E%3Crect x='2' y='10.5' width='3' height='4' rx='.8'/%3E%3Crect x='2' y='18' width='3' height='4' rx='.8'/%3E%3Crect x='2' y='25.5' width='3' height='4' rx='.8'/%3E%3Crect x='27' y='3' width='3' height='4' rx='.8'/%3E%3Crect x='27' y='10.5' width='3' height='4' rx='.8'/%3E%3Crect x='27' y='18' width='3' height='4' rx='.8'/%3E%3Crect x='27' y='25.5' width='3' height='4' rx='.8'/%3E%3Crect x='7.5' y='4' width='17' height='24' rx='2'/%3E%3C/g%3E%3Ctext x='16' y='22.6' text-anchor='middle' font-family='Arial Black,Arial,Helvetica,sans-serif' font-weight='900' font-size='19' fill='%23f5c400'%3E%24%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23fea934'/%3E%3Cg fill='%23111'%3E%3Crect x='2' y='3' width='3' height='4' rx='.8'/%3E%3Crect x='2' y='10.5' width='3' height='4' rx='.8'/%3E%3Crect x='2' y='18' width='3' height='4' rx='.8'/%3E%3Crect x='2' y='25.5' width='3' height='4' rx='.8'/%3E%3Crect x='27' y='3' width='3' height='4' rx='.8'/%3E%3Crect x='27' y='10.5' width='3' height='4' rx='.8'/%3E%3Crect x='27' y='18' width='3' height='4' rx='.8'/%3E%3Crect x='27' y='25.5' width='3' height='4' rx='.8'/%3E%3Crect x='7.5' y='4' width='17' height='24' rx='2'/%3E%3C/g%3E%3Ctext x='16' y='22.6' text-anchor='middle' font-family='Arial Black,Arial,Helvetica,sans-serif' font-weight='900' font-size='19' fill='%23fea934'%3E%24%3C/text%3E%3C/svg%3E">
 <meta name="claude:search" content="A film crew pay calculator for non-union Ontario commercial shoots at ACCP rates, for timesheet (T4 employee) or invoice (self-employed) jobs. Pick a crew position, enter travel, call, meal and wrap times for each day, and it works out straight time, overtime, meal penalties, turnaround and travel, then CPP, EI and income tax or HST. It looks like a film slate over a paper timesheet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Kalam:wght@400;700&family=Inter:wght@400;500;600&family=Share+Tech+Mono&family=IBM+Plex+Mono:wght@400;500;600;700&family=Archivo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -276,25 +276,69 @@ header h1{-webkit-text-stroke:.045em currentColor;letter-spacing:.02em!important
 #fExp #copyrow{margin-top:10px}#fExp .qbrow[hidden]+#copyrow{margin-top:0}
 #qbmsg:empty,#copied:empty{display:none}
 #fExp>h3{margin:0 0 10px}
+
+/* ===== Cinema Camera Tools colourway on the film-strip design ===== */
+:root{--amb:#fea934!important;--acc:#fea934!important;--edge:#e8a33d!important;--hole:#c3c9d6!important;--film:#060709!important}
+html:not(#q) body:not(#q),html:not(#q) body:not(#q) header{background:#131418!important}
+html:not(#q) body:not(#q) header h1,html:not(#q) body:not(#q) header h1#ttl{color:#eef0f4!important}
+html:not(#q) body:not(#q) header .lband{background:#fea934!important}html:not(#q) body:not(#q) header .lband,html:not(#q) body:not(#q) header .lband *{color:#131418!important}
+html:not(#q) body:not(#q) :is(#days,#extras,.sum,#setup){--bg:#131418;--card:#1d2028;--ink:#eef0f4;--mute:#a8b0bf;--line:#0b0c0f}
+html:not(#q) body:not(#q) .sum .hero{background:#1d2028!important}
+html:not(#q) body:not(#q) #setup .seg:not(.pill) span{border-color:#3f4859!important;color:#eef0f4!important}
+html:not(#q) body:not(#q) #setup .seg:not(.pill) input:checked+span{background:#fea934!important;border-color:#fea934!important;color:#131418!important}
+html:not(#q) body:not(#q) :is(#days,#extras,.sum,#setup) :is(input,select,.tbtn,.dbox){background-color:#232730!important;border-color:#0b0c0f!important;color:#eef0f4}
+html:not(#q) body:not(#q) :is(.pri,#copy,#cpclip,#qbdl){background:#fea934!important;border-color:#fea934!important;color:#131418!important}
+html:not(#q) body:not(#q) header h1#ttl{text-align:center!important;margin-left:auto!important;margin-right:auto!important;width:100%}
+html:not(#q) body:not(#q) #perSeg span{border-color:#3f4859!important;color:#eef0f4!important;background:transparent!important}
+html:not(#q) body:not(#q) #perSeg input:checked+span{background:#fea934!important;border-color:#fea934!important;color:#131418!important}
+
+/* ===== fields and buttons as on Cinema Camera Tools ===== */
+html:not(#q) body:not(#q) :is(input:not([type=checkbox]):not([type=radio]),select,.tbtn,.dbox){background:linear-gradient(#3f4859 0 2px,#0000 2px),#232730!important;border:1px solid #0b0c0f!important;border-radius:2px!important;color:#eef0f4!important;min-height:44px;box-shadow:none!important}
+html:not(#q) body:not(#q) select{appearance:none;-webkit-appearance:none;padding-right:32px!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23fea934' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") right 12px center no-repeat,linear-gradient(#3f4859 0 2px,#0000 2px),#232730!important}
+html:not(#q) body:not(#q) :is(.tbtn,.dbox) svg{color:#fea934!important}
+html:not(#q) body:not(#q) button:not(.tbtn):not(.tp button):not(.cal button){border:1px solid #0b0c0f!important;border-radius:2px!important;background:linear-gradient(#3f4859 0 3px,#0000 3px),#2b2f3a!important;color:#eef0f4!important;box-shadow:none!important}
+html:not(#q) body:not(#q) button:not(.tbtn):not(.tp button):not(.cal button):hover{border-color:#fea934!important}
+html:not(#q) body:not(#q) :is(.pri,#copy,#cpclip,#qbdl){background:linear-gradient(#ffc56e 0 3px,#0000 3px),#fea934!important;border-color:#0b0c0f!important;color:#131418!important}
+html:not(#q) body:not(#q) :is(#add,#addxl){background:transparent!important;border:1px dashed #4a5263!important}html:not(#q) body:not(#q) :is(#add,#addxl):hover{border-color:#fea934!important;color:#fea934!important}
+html:not(#q) body:not(#q) :is(input:not([type=checkbox]):not([type=radio]),select,.tbtn,.dbox):is(select){background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23fea934' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") right 12px center no-repeat,linear-gradient(#3f4859 0 2px,#0000 2px),#232730!important;padding-right:32px!important}
+
+/* ===== camera-body keys, as on Cinema Camera Tools: soft rubber in a dark bezel, a lamp on the picked toggle, typing boxes sunk ===== */
+html:not(#q):not(#r) body:not(#q):not(#r) :is(select,.tbtn,.dbox){border:3px solid #090a0d!important;border-radius:12px!important;background:linear-gradient(#3b3f4b,#2d303a 40%,#23252e) padding-box #2c2f39!important;box-shadow:inset 0 2px 3px #ffffff1c,inset 0 -3px 5px #0007,0 1px 0 #454b5b!important;color:#eef0f4!important;min-height:44px}
+html:not(#q):not(#r) body:not(#q):not(#r) select{appearance:none;-webkit-appearance:none;padding-right:30px!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23fea934' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") right 10px center no-repeat,linear-gradient(#3b3f4b,#2d303a 40%,#23252e) padding-box #2c2f39!important}
+html:not(#q):not(#r) body:not(#q):not(#r) input:not([type=checkbox]):not([type=radio]):not([type=range]){border:3px solid #090a0d!important;border-radius:12px!important;background:#111217!important;box-shadow:inset 0 2px 5px #000,0 1px 0 #454b5b!important;color:#eef0f4!important}
+html:not(#q):not(#r) body:not(#q):not(#r) button:not(.tbtn):not(.tp button):not(.cal button){border:3px solid #090a0d!important;border-radius:12px!important;background:linear-gradient(#3b3f4b,#2d303a 40%,#23252e) padding-box #2c2f39!important;box-shadow:inset 0 2px 3px #ffffff1c,inset 0 -3px 5px #0007,0 1px 0 #454b5b!important;color:#eef0f4!important}
+html:not(#q):not(#r) body:not(#q):not(#r) :is(.pri,#copy,#cpclip,#qbdl){color:#fea934!important}
+html:not(#q):not(#r) body:not(#q):not(#r) :is(button,select,.tbtn,.dbox):hover{filter:brightness(1.16)}
+html:not(#q):not(#r) body:not(#q):not(#r) button:not(.tbtn):not(.tp button):not(.cal button):active{box-shadow:inset 0 3px 6px #000b,0 1px 0 #454b5b!important;filter:brightness(.9)}
+html:not(#q):not(#r) body:not(#q):not(#r) :is(#add,#addxl){border-style:solid!important}
+html:not(#q):not(#r) body:not(#q):not(#r) .seg:not(.pill){display:flex!important;gap:3px!important;border:3px solid #090a0d!important;border-radius:12px!important;background:#090a0d!important;box-shadow:0 1px 0 #454b5b!important;padding:0!important;width:fit-content}
+html:not(#q):not(#r) body:not(#q):not(#r) .seg:not(.pill) label{flex:1 1 auto}
+html:not(#q):not(#r) body:not(#q):not(#r) .seg:not(.pill) span{border:0!important;margin:0!important;border-radius:9px!important;background:radial-gradient(circle,#090a0d 0 2.2px,#4b5162 2.9px,#4b516200 3.5px) 50% 1px/14px 12px no-repeat,linear-gradient(#3b3f4b,#2d303a 40%,#23252e) padding-box #2c2f39!important;box-shadow:inset 0 2px 3px #ffffff1c,inset 0 -3px 5px #0007!important;color:#a3aabb!important;min-height:38px!important;height:38px!important;display:flex!important;align-items:center;justify-content:center;padding:6px 14px 0!important}
+html:not(#q):not(#r) body:not(#q):not(#r) .seg:not(.pill) input:checked+span{background:radial-gradient(circle,#ffdca6 0 1px,#fea934 2.4px,#fea93466 3.4px,#fea93400 7px) 50% 1px/14px 12px no-repeat,linear-gradient(#3b3f4b,#2d303a 40%,#23252e) padding-box #2c2f39!important;color:#fea934!important}
+html:not(#q):not(#r) body:not(#q):not(#r) :is(select,.tbtn,.dbox):is(select){background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23fea934' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") right 10px center no-repeat,linear-gradient(#3b3f4b,#2d303a 40%,#23252e) padding-box #2c2f39!important;padding-right:30px!important}
+html:not(#q):not(#r) body:not(#q):not(#r) header .lband{background:transparent!important}html:not(#q):not(#r) body:not(#q):not(#r) header .lband .wrap{background:#fea934!important;padding-left:14px!important;padding-right:14px!important;border-radius:2px}
+html:not(#q):not(#r) body:not(#q):not(#r) header .lband{padding-top:0!important;padding-bottom:0!important}html:not(#q):not(#r) body:not(#q):not(#r) header .lband .wrap{padding-top:9px!important;padding-bottom:9px!important}
+html:not(#q):not(#r) body:not(#q):not(#r) #ttl #logo{display:inline-block;width:.8em;height:.8em;margin-right:.28em;vertical-align:-.06em;flex:none}
 </style>
 </head>
 <body>
 <header class="band"><div class="wrap">
-<h1 id="ttl">Film Crew Pay Calculator</h1>
+<h1 id="ttl"><svg id="logo" viewBox="0 0 32 32" aria-hidden="true"><path fill="#4aa8f5" fill-rule="evenodd" d="M4 0H28Q32 0 32 4V28Q32 32 28 32H4Q0 32 0 28V4Q0 0 4 0ZM9.5 4Q7.5 4 7.5 6V26Q7.5 28 9.5 28H22.5Q24.5 28 24.5 26V6Q24.5 4 22.5 4ZM2.8 3h1.4q.8 0 .8.8v2.4q0 .8-.8.8h-1.4q-.8 0-.8-.8v-2.4q0-.8.8-.8zM2.8 10.33h1.4q.8 0 .8.8v2.4q0 .8-.8.8h-1.4q-.8 0-.8-.8v-2.4q0-.8.8-.8zM2.8 17.67h1.4q.8 0 .8.8v2.4q0 .8-.8.8h-1.4q-.8 0-.8-.8v-2.4q0-.8.8-.8zM2.8 25h1.4q.8 0 .8.8v2.4q0 .8-.8.8h-1.4q-.8 0-.8-.8v-2.4q0-.8.8-.8zM27.8 3h1.4q.8 0 .8.8v2.4q0 .8-.8.8h-1.4q-.8 0-.8-.8v-2.4q0-.8.8-.8zM27.8 10.33h1.4q.8 0 .8.8v2.4q0 .8-.8.8h-1.4q-.8 0-.8-.8v-2.4q0-.8.8-.8zM27.8 17.67h1.4q.8 0 .8.8v2.4q0 .8-.8.8h-1.4q-.8 0-.8-.8v-2.4q0-.8.8-.8zM27.8 25h1.4q.8 0 .8.8v2.4q0 .8-.8.8h-1.4q-.8 0-.8-.8v-2.4q0-.8.8-.8z"/></svg>Film Crew Pay Calculator</h1>
 
 </div><div class="lband"><div class="wrap"><span>ACCP Crew Terms &amp; Rates</span><span>2026&ndash;27</span></div></div></header>
 
 <main class="band"><div class="wrap grid">
 <section>
   <div id="setup"><div class="setf">
-  <div class="seg" role="radiogroup" aria-label="Paid by">
+  <div class="tl">Billing<div class="seg" style="margin-top:4px" role="radiogroup" aria-label="Paid by">
     <label><input type="radio" name="mode" id="m_inv" value="inv"><span>Invoice</span></label>
     <label><input type="radio" name="mode" id="m_ts" value="ts"><span>Timesheet</span></label>
-  </div>
-  <div id="entWrap" hidden><div class="seg sm" role="radiogroup" aria-label="Business type">
+  </div></div>
+  <div id="perWrap" hidden><div class="tl">Payroll Frequency<div class="seg sm" id="perSeg" role="radiogroup" aria-label="Payroll frequency" style="margin-top:4px"><label><input type="radio" name="per" id="p_52" value="52"><span>Weekly</span></label><label><input type="radio" name="per" id="p_26" value="26"><span>Bi-weekly</span></label></div></div></div>
+  <div id="entWrap" hidden><div class="tl">Business Type<div class="seg sm" style="margin-top:4px" role="radiogroup" aria-label="Business type">
     <label><input type="radio" name="ent" id="e_sole" value="sole"><span>Sole Proprietor</span></label>
     <label><input type="radio" name="ent" id="e_inc" value="inc"><span>Incorporated</span></label>
-  </div></div>
+  </div></div></div>
   <div class="row" style="align-items:end">
     <label style="flex:1 1 170px;max-width:460px">Job Position<select id="r_pos" data-k="rules.pos"></select></label>
     <span id="custom" style="display:flex;gap:10px;flex:1 1 200px;max-width:280px">
@@ -571,11 +615,11 @@ function update(){markNext();
     items.push([`At ${fx(+k)}×`,h*u,parts.join(' + ')+` × ${money(u)}`,0,(b.mp+b.ta)*u])})}
   const EX=(S.extras||[]).map(x=>{const n=exN(x);return[(x.d.trim()||'Extra')+(n>1?` (${n} days)`:''),num(x.a)*n,x.h!=='0']}).filter(([,v])=>v);const ext=EX.reduce((a,[,v])=>a+v,0),noH=EX.reduce((a,[,v,h])=>a+(h?0:v),0);gross+=ext;EX.forEach(([l,v])=>items.push([esc(l),v,'',0]));$('extras').classList.toggle('ts',S.mode!=='inv');
   $('gross').innerHTML=items.map(([l,v,s,p,pv])=>{pv=p?v:(pv||0);return `<div class="bar"><span>${l}${s?` <em>${s}</em>`:''}</span><b>${money(v)}</b><i><span style="width:${gross?(v-pv)/gross*100:0}%"></span><span class="r" style="width:${gross?pv/gross*100:0}%"></span></i></div>`}).join('');
-  const inv=S.mode==='inv',O=num(S.pay.oth);$('m_ts').checked=!inv;$('m_inv').checked=inv;$('tsOnly').hidden=inv;$('entWrap').hidden=!inv;$('e_inc').checked=S.ent==='inc';$('e_sole').checked=S.ent!=='inc';$('invOnly').hidden=!inv;$('qbrow').hidden=!inv;for(const[k,id]of[['c','qb_c'],['n','qb_n']])if(document.activeElement!==$(id))$(id).value=(S.qb&&S.qb[k])||'';$('invOnly1').hidden=!inv;
+  const inv=S.mode==='inv',O=num(S.pay.oth);$('m_ts').checked=!inv;$('m_inv').checked=inv;$('tsOnly').hidden=inv;$('entWrap').hidden=!inv;$('perWrap').hidden=inv;$('e_inc').checked=S.ent==='inc';$('e_sole').checked=S.ent!=='inc';$('invOnly').hidden=!inv;$('qbrow').hidden=!inv;for(const[k,id]of[['c','qb_c'],['n','qb_n']])if(document.activeElement!==$(id))$(id).value=(S.qb&&S.qb[k])||'';$('invOnly1').hidden=!inv;
   const ps=POS.find(p=>p[0]===r.pos)||POS[0];
 
   $('gwlbl').textContent=inv?'Earnings':'Gross Pay';
-  const I=gross,P=26,E=0;
+  const P=String(S.pay.per)==='26'?26:52,I=gross,E=0;$('p_52').checked=P===52;$('p_26').checked=P===26;
   const w=deductions(I,P,E,t),wsum=w.C+w.C2+w.EI+w.fed+w.ont;
   const ya=deductions(O+I,1,0,t),yb=deductions(O,1,0,t),y={};for(const k of['C','C2','EI','fed','ont'])y[k]=Math.max(0,ya[k]-yb[k]);
   const ysum=y.C+y.C2+y.EI+y.fed+y.ont,byPay=true,d=byPay?w:y;
@@ -710,6 +754,7 @@ $('days').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k)return;const[a,b]=k.split('.');if(t.dataset.c){const pos=t.selectionStart||0,nd=t.value.slice(0,pos).replace(/\D/g,'').length,raw=t.value.replace(/\D/g,'');S[a][b]=raw;t.value=fmtC(raw);let c=0,i=0;while(i<t.value.length&&c<nd){if(/\d/.test(t.value[i]))c++;i++}t.setSelectionRange(i,i)}else S[a][b]=t.value;update()});
 document.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k||e.target.dataset.c)return;const[a,b]=k.split('.');S[a][b]=e.target.value;update()});
 $('days').addEventListener('click',e=>{if(e.target.id==='add')add()});
+for(const id of['p_52','p_26'])$(id).addEventListener('change',e=>{S.pay.per=e.target.value;update()});
 for(const id of['m_ts','m_inv'])$(id).addEventListener('change',e=>{S.mode=e.target.value;update()});
 let cpT;const cpMsg=m=>{const c=$('copied');clearTimeout(cpT);c.style.transition='none';c.style.opacity='1';c.textContent=m;cpT=setTimeout(()=>{c.style.transition='opacity .8s';c.style.opacity='0';cpT=setTimeout(()=>{c.textContent=''},800)},5000)};
 $('copy').onclick=()=>{const t=copyText(),nm=`breakdown${((S.qb&&S.qb.n)||'').trim()?'-'+S.qb.n.trim().replace(/[^\w-]+/g,'_'):''}.txt`;
